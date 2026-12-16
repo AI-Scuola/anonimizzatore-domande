@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob: data:; form-action 'none'">
+<title>Anonimizzatore Domande Docenti</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--mute:#5b6577;--line:#dde2ea;--pri:#2457c5;--pri2:#1b438f;--ok:#1e7d4f;--warn:#a45a00;--err:#b42318;--soft:#eef3fc}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#1d2b4a;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .sp{flex:1} header .st{font-size:13px;opacity:.85}
+  main{max-width:1100px;margin:24px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
+  .card h2{font-size:17px;margin:0 0 12px} .card h3{font-size:15px;margin:16px 0 8px}
+  label{display:block;font-weight:600;margin:10px 0 4px}
+  input[type=password],input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+  textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+  button{font:inherit;border:0;border-radius:7px;padding:9px 16px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600}
+  button:hover{background:var(--pri2)} button.sec{background:#e7ebf2;color:var(--ink)} button.sec:hover{background:#d8deea}
+  button.danger{background:#fbe9e7;color:var(--err)} button.mini{padding:3px 9px;font-size:13px} button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tabs{display:flex;gap:4px;margin-bottom:-1px}
+  .tab{background:transparent;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:9px 16px}
+  .tab:hover{background:#e7ebf2} .tab.on{background:var(--card);color:var(--ink);border-color:var(--line)}
+  .tabwrap{border-top:1px solid var(--line);padding-top:18px}
+  .drop{border:2px dashed #b8c3d6;border-radius:10px;padding:22px;text-align:center;color:var(--mute);background:#fafbfd;cursor:pointer}
+  .drop.over{border-color:var(--pri);background:var(--soft)} .drop b{color:var(--ink)}
+  .msg{padding:10px 12px;border-radius:7px;margin:10px 0;font-size:14px}
+  .msg.ok{background:#e6f4ec;color:var(--ok)} .msg.warn{background:#fff4e2;color:var(--warn)} .msg.err{background:#fdecea;color:var(--err)} .msg.info{background:var(--soft);color:#24406f}
+  pre.prev{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;max-height:380px;overflow:auto;white-space:pre-wrap;font-size:12.5px;margin:0}
+  table.t{border-collapse:collapse;width:100%;font-size:14px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:middle}
+  table.t th{color:var(--mute);font-weight:600;position:sticky;top:0;background:#fff}
+  table.t td input[type=text]{padding:4px 7px}
+  .mono{font-family:ui-monospace,Consolas,monospace} .muted{color:var(--mute);font-size:13px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0} .stat{background:var(--soft);border-radius:8px;padding:6px 12px;font-size:13px} .stat b{font-size:16px;margin-right:4px}
+  .hidden{display:none!important}
+  .prog{margin:12px 0;padding:12px 14px;border-radius:8px;background:var(--soft)}
+  .prog-head{display:flex;gap:10px;align-items:center;font-size:14px;color:#24406f;margin-bottom:8px}
+  .prog-head span:nth-child(2){flex:1}
+  .bar{height:8px;background:#d6e0f3;border-radius:6px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--pri);border-radius:6px;transition:width .25s}
+  .spin{width:16px;height:16px;border:3px solid #b9c8e8;border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}} .login{max-width:440px;margin:60px auto}
+  .chip{display:inline-block;background:#e7ebf2;border-radius:20px;padding:1px 9px;font-size:12px;margin:1px}
+  .ty{display:inline-block;border-radius:5px;padding:0 7px;font-size:12px;font-weight:600;background:#e7ebf2;white-space:nowrap}
+  .ty.persona{background:#e3ecff;color:#1b438f}.ty.luogo,.ty.indirizzo,.ty.cap{background:#e6f4ec;color:#1e7d4f}.ty.data{background:#fff4e2;color:#8a4b00}.ty.istituto{background:#f1e8ff;color:#5b2aa5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:800px){.grid2{grid-template-columns:1fr}}
+  .scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  ul.files{list-style:none;padding:0;margin:8px 0} ul.files li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)} ul.files li span{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔒 Anonimizzatore Domande Docenti</h1><div class="sp"></div>
+  <div class="st" id="hdrStatus">Bloccato</div><button class="sec hidden" id="btnLock">Esci</button>
+</header>
+<main>
+<section id="vLogin" class="login">
+  <div class="card">
+    <h2>Accesso</h2>
+    <p class="muted">La password cifra l'archivio delle pratiche (le corrispondenze tra dati veri e dati sintetici). Non viene salvata: se la perdi, i documenti non potranno più essere ripristinati.</p>
+    <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+    <div id="newVaultBox" class="hidden">
+      <div class="msg warn">Nessun archivio associato a questa password su questo computer.<br>Se è il <b>primo accesso</b>, ripeti la password per crearne uno. Altrimenti la password è <b>errata</b>.</div>
+      <label for="pw2">Ripeti password</label><input type="password" id="pw2" autocomplete="new-password">
+    </div>
+    <div id="loginMsg"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="btnLogin">Accedi</button><button class="sec hidden" id="btnCreate">Crea nuovo archivio</button>
+      <span style="flex:1"></span><button class="sec" id="btnImportLogin">Importa backup…</button>
+      <input type="file" id="fImportLogin" accept=".json" class="hidden">
+    </div>
+  </div>
+  <p class="muted" style="text-align:center">Tutto avviene in locale nel browser: nessun dato viene inviato in rete.</p>
+</section>
+
+<section id="vApp" class="hidden">
+  <div class="tabs">
+    <button class="tab on" data-tab="anon">1 · Anonimizza domanda</button>
+    <button class="tab" data-tab="deanon">2 · Ripristina documenti</button>
+    <button class="tab" data-tab="cases">Pratiche</button>
+    <button class="tab" data-tab="help">Guida</button>
+  </div>
+  <div class="tabwrap">
+
+  <!-- ===== 1. ANONIMIZZA ===== -->
+  <div id="tab-anon">
+    <div class="card">
+      <h2>Domanda del docente (PDF)</h2>
+      <div class="drop" id="dropPdf"><b>Trascina qui il PDF della domanda</b> o clicca per sceglierlo<br><span class="muted">accetta anche .docx e .txt</span></div>
+      <input type="file" id="fPdf" accept=".pdf,.docx,.txt" class="hidden">
+      <div id="pdfProg" class="prog hidden"><div class="prog-head"><span class="spin"></span><span id="pdfProgLbl">Lettura…</span><span id="pdfProgPct" class="muted"></span></div><div class="bar"><div id="pdfProgBar"></div></div></div>
+      <div id="pdfMsg"></div>
+    </div>
+
+    <div id="reviewBox" class="hidden">
+      <div class="card">
+        <h2>Dati sensibili trovati <span class="muted" id="entCount"></span></h2>
+        <p class="muted">Controlla l'elenco: togli la spunta a ciò che non va sostituito, correggi il valore sintetico se vuoi, e aggiungi ciò che manca selezionandolo nel testo qui sotto.</p>
+        <div class="scroll"><table class="t"><thead><tr><th style="width:30px"></th><th style="width:90px">Tipo</th><th>Valore originale</th><th>Sostituito con (sintetico)</th><th style="width:40px"></th></tr></thead><tbody id="entBody"></tbody></table></div>
+        <div class="row" style="margin-top:10px">
+          <label style="margin:0;font-weight:400"><input type="checkbox" id="oDates" checked> Sposta tutte le date (stesso scarto per tutto il documento: <b id="shiftLbl"></b>)</label>
+        </div>
+        <h3>Istituti citati <span class="muted">(destinatari delle richieste di verifica)</span></h3>
+        <div id="instList" class="muted"></div>
+        <label style="font-weight:400"><input type="checkbox" id="oInst"> Sostituisci anche i nomi degli istituti con nomi fittizi (es. «Università Alfa»)</label>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Testo estratto</h2>
+          <textarea id="srcText" readonly style="min-height:340px"></textarea>
+          <div class="row" style="margin-top:8px">
+            <select id="addType" style="width:auto">
+              <option value="persona">Persona</option><option value="luogo">Luogo</option><option value="indirizzo">Indirizzo</option>
+              <option value="istituto">Istituto</option><option value="documento">N. documento</option><option value="altro">Altro dato</option>
+            </select>
+            <button class="sec" id="btnAddSel">+ Aggiungi testo selezionato</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Anteprima anonimizzata</h2>
+          <pre class="prev" id="anonPrev" style="min-height:340px"></pre>
+          <div id="anonWarn"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Genera la versione da dare all'AI</h2>
+        <div class="row">
+          <button id="btnSave">Salva pratica e scarica PDF anonimizzato</button>
+          <button class="sec" id="btnDocx">Scarica .docx</button>
+          <button class="sec" id="btnTxt">Scarica .txt</button>
+          <button class="sec" id="btnCopy">Copia testo</button>
+        </div>
+        <div id="saveMsg"></div>
+        <h3>Istruzioni consigliate per l'AI <span class="muted">(allega anche il tuo template .docx)</span></h3>
+        <pre class="prev" id="llmPrompt" style="background:#1e293b;max-height:260px"></pre>
+        <button class="sec" id="btnPromptCopy" style="margin-top:8px">Copia istruzioni</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 2. RIPRISTINA ===== -->
+  <div id="tab-deanon" class="hidden">
+    <div class="card">
+      <h2>Documenti generati dall'AI</h2>
+      <div class="drop" id="dropDe"><b>Trascina qui i .docx generati</b> (anche più di uno) o clicca per sceglierli<br><span class="muted">.docx · .txt · .md</span></div>
+      <input type="file" id="fDe" accept=".docx,.txt,.md" multiple class="hidden">
+      <ul class="files" id="deFiles"></ul>
+      <label for="caseSel">Pratica di riferimento</label>
+      <select id="caseSel"></select>
+      <div class="muted">Viene proposta automaticamente la pratica con più corrispondenze nei file caricati.</div>
+      <label for="taDe">…oppure incolla un testo</label>
+      <textarea id="taDe" placeholder="Testo contenente i dati sintetici"></textarea>
+      <div class="row" style="margin-top:10px"><button id="btnDe">Ripristina dati originali</button><button class="sec" id="btnDeClear">Svuota elenco</button></div>
+      <div id="deMsg"></div>
+    </div>
+    <div class="card hidden" id="deRes">
+      <h2>Documenti ripristinati</h2>
+      <div class="stats" id="deStats"></div>
+      <div id="deWarn"></div>
+      <ul class="files" id="deOutList"></ul>
+      <div class="row"><button id="btnDeZip">Scarica tutti (.zip)</button></div>
+      <h3>Anteprima</h3>
+      <pre class="prev" id="dePrev"></pre>
+    </div>
+  </div>
+
+  <!-- ===== PRATICHE ===== -->
+  <div id="tab-cases" class="hidden">
+    <div class="card">
+      <h2>Pratiche salvate <span class="muted" id="caseCount"></span></h2>
+      <p class="muted">Ogni pratica conserva, cifrata, la tabella delle corrispondenze tra dati originali e sintetici. Esporta un backup per non perderle.</p>
+      <div class="row"><button class="sec" id="btnExport">Esporta backup cifrato</button><button class="sec" id="btnImport">Importa / unisci backup</button>
+        <input type="file" id="fImport" accept=".json" class="hidden"><span style="flex:1"></span><button class="danger" id="btnWipe">Elimina archivio da questo browser</button></div>
+      <div id="caseMsg"></div>
+      <table class="t" style="margin-top:12px"><thead><tr><th>Data</th><th>Pratica</th><th>File</th><th>Voci</th><th></th></tr></thead><tbody id="caseBody"></tbody></table>
+      <div id="caseDetail"></div>
+    </div>
+  </div>
+
+  <!-- ===== GUIDA ===== -->
+  <div id="tab-help" class="hidden">
+    <div class="card">
+      <h2>Come si usa</h2>
+      <ol>
+        <li><b>Anonimizza domanda</b>: carica il PDF. Il programma estrae il testo (anche i campi compilati dei moduli PDF) e propone i dati da sostituire: nomi di persone, luoghi e date di nascita, indirizzi, CAP, codice fiscale, e-mail/PEC, telefoni, IBAN, numeri di documento, tutte le date.</li>
+        <li>Controlla la tabella, aggiungi ciò che manca selezionandolo nel testo, verifica l'anteprima.</li>
+        <li>Clicca <b>Salva pratica e scarica PDF anonimizzato</b>. Carica nell'AI il PDF (o .docx/.txt) anonimizzato, il tuo <b>template</b> e le istruzioni proposte: l'AI genera un .docx per ogni istituto da contattare.</li>
+        <li><b>Ripristina documenti</b>: carica tutti i .docx generati. I dati sintetici tornano quelli veri (nomi, codice fiscale, date…) mantenendo la formattazione del template. Scarica i file singolarmente o in un .zip e inviali agli istituti.</li>
+      </ol>
+      <h3>Note</h3>
+      <ul>
+        <li>I dati sintetici sono verosimili (nomi italiani, codice fiscale formalmente valido, indirizzi, date): l'AI li tratta come dati reali, ma non appartengono al docente.</li>
+        <li>Le date sono spostate tutte dello stesso numero di giorni: l'ordine cronologico e gli intervalli tra titoli restano corretti.</li>
+        <li>Gli istituti per default restano in chiaro, perché sono i destinatari delle e-mail e non sono dati personali del docente. Puoi comunque sostituirli.</li>
+        <li>Il PDF anonimizzato contiene il <b>testo</b> della domanda, non l'impaginazione originale (loghi, firme e immagini non vengono riportati).</li>
+        <li>PDF scansionati (solo immagini) non contengono testo: serve prima un OCR.</li>
+        <li>Al ripristino controlla sempre i documenti: se l'AI ha modificato un dato sintetico (es. abbreviato un nome) quel punto potrebbe non essere riconosciuto. Il programma segnala i dati sintetici rimasti.</li>
+        <li>La sessione si blocca dopo 20 minuti di inattività.</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+</section>
+</main>
+
+<!--JSZIP-->
+<!--PDFJS-->
+<script>
+"use strict";
+/* ============================== util & crypto ============================== */
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(), dec=new TextDecoder();
+const utf8=s=>enc.encode(s);
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+const b64=b=>{let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const rndInt=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n;};
+const pick=a=>a[rndInt(a.length)];
+const pad=(n,w)=>String(n).padStart(w,"0");
+const normSp=s=>s.normalize("NFC").replace(/[’`´]/g,"'").replace(/\s+/g," ").trim();
+const uid=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
+
+const APP_SALT="AnonimizzatoreDomandeDocenti/v1";
+const LS_PREFIX="anonapp.vault.";
+let AESK=null, VID=null, vault=null;
+async function deriveKeys(pw){
+  const base=await crypto.subtle.importKey("raw",utf8(pw),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:utf8(APP_SALT),iterations:600000,hash:"SHA-256"},base,512));
+  const aes=await crypto.subtle.importKey("raw",bits.slice(32),"AES-GCM",false,["encrypt","decrypt"]);
+  const vid=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",bits.slice(0,32)))).slice(0,24);
+  bits.fill(0); return {aes,vid};
+}
+async function encryptVault(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf8(VID)},AESK,utf8(JSON.stringify(obj))));
+  return {iv:b64(iv),ct:b64(ct)};
+}
+async function decryptVault(rec,aes=AESK,vid=VID){
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(rec.iv),additionalData:utf8(vid)},aes,unb64(rec.ct))));
+}
+async function saveVault(){localStorage.setItem(LS_PREFIX+VID,JSON.stringify(await encryptVault(vault)));updateHeader();}
+
+/* ============================== dati sintetici ============================== */
+const NOMI_M=["Alberto","Andrea","Antonio","Carlo","Claudio","Daniele","Davide","Edoardo","Emanuele","Enrico","Fabio","Federico","Filippo","Francesco","Gabriele","Giacomo","Gianluca","Giorgio","Giovanni","Giuseppe","Guido","Lorenzo","Luca","Luigi","Marco","Massimo","Matteo","Michele","Nicola","Paolo","Pietro","Raffaele","Riccardo","Roberto","Salvatore","Simone","Stefano","Tommaso","Valerio","Vittorio"];
+const NOMI_F=["Alessandra","Alice","Angela","Anna","Barbara","Beatrice","Camilla","Carla","Caterina","Chiara","Cristina","Daniela","Elena","Elisa","Emma","Federica","Francesca","Gabriella","Giorgia","Giulia","Ilaria","Laura","Lucia","Marta","Martina","Monica","Paola","Patrizia","Roberta","Rosa","Sara","Serena","Silvia","Simona","Sofia","Stefania","Teresa","Valentina","Valeria","Veronica"];
+const NOMI_EXTRA=["mario","maria","alessandro","sergio","franco","bruno","fabrizio","maurizio","alessio","leonardo","samuele","niccolò","nicolò","gianni","ivan","jacopo","mattia","manuel","diego","cesare","ugo","aldo","dario","ottavio","giada","aurora","ginevra","noemi","viola","greta","irene","eleonora","antonella","rita","marina","luisa","giovanna","donatella","manuela","miriam","nadia","ornella","pamela","tiziana","vanessa","agnese","benedetta","carolina","claudia","debora","erika","fabiola","gloria","isabella","letizia","lorena","michela","nicoletta","rebecca","sabrina","sonia","tatiana","vittoria","elisabetta","margherita","giuliana","rossella","raffaella","marisa","pietro paolo","gian","giancarlo","gianpaolo","pierluigi","luciano","renato","sandro","silvio","walter","umberto","vincenzo","rocco","domenico","gennaro","ciro","carmine","pasquale","angelo","emilio","ettore","marcello","mauro","piero","rino","tullio"];
+const FEM_EXTRA=new Set(["maria","giada","aurora","ginevra","noemi","viola","greta","irene","eleonora","antonella","rita","marina","luisa","giovanna","donatella","manuela","miriam","nadia","ornella","pamela","tiziana","vanessa","agnese","benedetta","carolina","claudia","debora","erika","fabiola","gloria","isabella","letizia","lorena","michela","nicoletta","rebecca","sabrina","sonia","tatiana","vittoria","elisabetta","margherita","giuliana","rossella","raffaella","marisa"]);
+const FIRST_SET=new Set([...NOMI_M,...NOMI_F].map(s=>s.toLowerCase()).concat(NOMI_EXTRA));
+const FEM_SET=new Set([...NOMI_F.map(s=>s.toLowerCase()),...FEM_EXTRA]);
+const COGNOMI=["Albertini","Benedetti","Bertolini","Bonfanti","Calligaris","Campagnoli","Castellani","Cavalieri","Colombari","Corradini","Crespi","Dall'Olio","Donatoni","Ferrandi","Fumagalli","Galimberti","Gherardi","Ghilardi","Lanfranchi","Lazzarini","Manfredini","Marchetti","Mazzoleni","Melchiorri","Minardi","Montanari","Morandi","Nardelli","Negroni","Orlandini","Paganelli","Panzeri","Pedrazzini","Pellegrini","Perego","Quaranta","Ravasi","Righetti","Rondelli","Rovati","Sabatini","Salvadori","Santambrogio","Scaglioni","Segantini","Sormani","Spadoni","Tagliabue","Tamburini","Tedeschi","Tonelli","Trevisani","Valsecchi","Vanoni","Venturelli","Villani","Visconti","Zanardi","Zanetti","Zucchelli"];
+const CITTA=[["Ancona","AN"],["Arezzo","AR"],["Asti","AT"],["Belluno","BL"],["Bergamo","BG"],["Brescia","BS"],["Cremona","CR"],["Cuneo","CN"],["Ferrara","FE"],["Forlì","FC"],["Grosseto","GR"],["Lecco","LC"],["Livorno","LI"],["Lodi","LO"],["Lucca","LU"],["Macerata","MC"],["Mantova","MN"],["Modena","MO"],["Novara","NO"],["Padova","PD"],["Parma","PR"],["Pavia","PV"],["Perugia","PG"],["Pesaro","PU"],["Piacenza","PC"],["Pisa","PI"],["Pistoia","PT"],["Ravenna","RA"],["Rieti","RI"],["Rovigo","RO"],["Savona","SV"],["Siena","SI"],["Sondrio","SO"],["Terni","TR"],["Treviso","TV"],["Trento","TN"],["Udine","UD"],["Varese","VA"],["Verona","VR"],["Vicenza","VI"],["Viterbo","VT"]];
+const VIE=["Via dei Tigli","Via Manzoni","Via Leopardi","Via delle Rose","Via San Martino","Via Carducci","Via dei Mille","Viale Europa","Via Mazzini","Via Volta","Via Verdi","Via Puccini","Via Matteotti","Corso Italia","Via Petrarca","Via Galvani","Via dei Pini","Via Fermi","Piazza della Libertà","Via Marconi"];
+const GRECO=["Alfa","Beta","Gamma","Delta","Epsilon","Zeta","Eta","Theta","Iota","Kappa","Lambda","Omicron","Sigma","Omega"];
+const PROV=new Set("AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO BR BS BT BZ CA CB CE CH CL CN CO CR CS CT CZ EN FC FE FG FI FM FR GE GO GR IM IS KR LC LE LI LO LT LU MB MC ME MI MN MO MS MT NA NO NU OR PA PC PD PE PG PI PN PO PR PT PU PV PZ RA RC RE RG RI RM RN RO SA SI SO SP SR SS SU SV TA TE TN TO TP TR TS TV UD VA VB VC VE VI VR VT VV".split(" "));
+const MESI_CF="ABCDEHLMPRST";
+const CF_ODD={0:1,1:0,2:5,3:7,4:9,5:13,6:15,7:17,8:19,9:21,A:1,B:0,C:5,D:7,E:9,F:13,G:15,H:17,I:19,J:21,K:2,L:4,M:18,N:20,O:11,P:3,Q:6,R:8,S:12,T:14,U:16,V:10,W:22,X:25,Y:24,Z:23};
+const L26="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function cfCheck(s){let t=0;for(let i=0;i<15;i++){const c=s[i];t+=i%2===0?CF_ODD[c]:(/\d/.test(c)?+c:c.charCodeAt(0)-65);}return L26[t%26];}
+function synthCF(){
+  const cons="BCDFGHLMNPRSTVZ";let s="";
+  for(let i=0;i<6;i++) s+=i===1||i===4?pick("AEIOU".split("")):pick(cons.split(""));
+  s+=pad(70+rndInt(20),2)+MESI_CF[rndInt(12)]+pad(1+rndInt(28)+(rndInt(2)?40:0),2)+pick("ABCDEFGHL".split(""))+pad(rndInt(1000),3);
+  return s+cfCheck(s);
+}
+function shapeRandom(o,keep=0){let s=o.slice(0,keep);for(const ch of o.slice(keep)){if(/\d/.test(ch))s+=rndInt(10);else if(/[A-Z]/.test(ch))s+=L26[rndInt(26)];else if(/[a-z]/.test(ch))s+=L26[rndInt(26)].toLowerCase();else s+=ch;}return s;}
+const isAllCaps=s=>{const l=s.replace(/[^\p{L}]/gu,"");return l.length>1&&l===l.toUpperCase()&&l!==l.toLowerCase();};
+const titleCase=s=>s.toLowerCase().replace(/(^|[\s'’\-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const natural=s=>isAllCaps(s)?titleCase(s):s;
+function caseLike(src,word){
+  const letters=src.replace(/[^\p{L}]/gu,"");
+  if(letters&&letters===letters.toUpperCase()&&letters!==letters.toLowerCase()) return word.toUpperCase();
+  return word;
+}
+
+/* ============================== date ============================== */
+const MONTHS=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const RE_DMY=/(?<![\d\/\-])(?<!\d\.)(\d{1,2})([\/.\-])(\d{1,2})\2(\d{4}|\d{2})(?![\d\/\-])(?!\.\d)/g;
+const RE_ISO=/(?<![\d\-\/])(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/g;
+const RE_TXTDATE=new RegExp("(?<![\\p{L}\\p{N}])(\\d{1,2})(°|º)?(\\s+)("+MONTHS.join("|")+")(\\s+)(\\d{4})(?!\\d)","giu");
+function dayNum(y,m,d){
+  if(m<1||m>12||d<1||d>31||y<1900||y>2100) return null;
+  const t=Date.UTC(y,m-1,d),dt=new Date(t);
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==m-1||dt.getUTCDate()!==d) return null;
+  return Math.round(t/864e5);
+}
+function fromDay(n){const dt=new Date(n*864e5);return [dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate()];}
+const fmtDay=n=>{const [y,m,d]=fromDay(n);return pad(d,2)+"/"+pad(m,2)+"/"+y;};
+/* parse di una data trovata: restituisce {n, render(newN)} oppure null */
+function dateParsers(){
+  return [
+    [RE_TXTDATE,m=>{const [,d,deg,s1,mon,s2,y]=m;const mo=MONTHS.indexOf(mon.toLowerCase())+1;const n=dayNum(+y,mo,+d);if(n===null)return null;
+      return {n,render:k=>{const [Y,M,D]=fromDay(k);const ml=MONTHS[M-1];return pad(D,d.length)+(D===1?(deg||""):"")+s1+(mon===mon.toUpperCase()?ml.toUpperCase():mon[0]===mon[0].toUpperCase()?ml[0].toUpperCase()+ml.slice(1):ml)+s2+Y;}};}],
+    [RE_ISO,m=>{const [,y,mo,d]=m;const n=dayNum(+y,+mo,+d);if(n===null)return null;return {n,render:k=>{const [Y,M,D]=fromDay(k);return Y+"-"+pad(M,mo.length)+"-"+pad(D,d.length);}};}],
+    [RE_DMY,m=>{const [,a,sep,b,yy]=m;if(yy.length===2&&sep!=="/")return null;
+      let d=+a,mo=+b,mdy=false; if(+a<=12&&+b>12){mo=+a;d=+b;mdy=true;}
+      let y=+yy; if(yy.length===2) y=y<50?2000+y:1900+y;
+      const n=dayNum(y,mo,d); if(n===null) return null;
+      return {n,render:k=>{const [Y,M,D]=fromDay(k);const ys=yy.length===2?pad(Y%100,2):String(Y);const ds=pad(D,mdy?b.length:a.length),ms=pad(M,mdy?a.length:b.length);return (mdy?ms+sep+ds:ds+sep+ms)+sep+ys;}};}]
+  ];
+}
+
+/* ============================== pattern di riconoscimento ============================== */
+const UC="A-ZÀ-ÖØ-Ý";
+const W=`[${UC}](?:[\\p{L}]+(?:['’][\\p{L}]+)*|['’][\\p{L}]+)`;              // parola con iniziale maiuscola (o tutta maiuscola)
+const NAME_STOP=new Set(["NATO","NATA","NATO/A","NATA/O","RESIDENTE","CODICE","FISCALE","CHIEDE","DICHIARA","DOCENTE","IN","A","IL","LA","LO","DI","DA","E","NOME","COGNOME","DATA","LUOGO","NASCITA","VIA","TEL","EMAIL","E-MAIL","PEC","C.F","CF","CELL","TELEFONO","SESSO","CITTADINANZA","PROF","DOTT","CON","PER","AL","ALLA","QUALE","QUALITÀ","SERVIZIO","PRESSO","NELLA","NEL","ASPIRANTE","CANDIDATO","CANDIDATA","SCUOLA","ISTITUTO","CLASSE","DI","CONCORSO","COMUNE","PROVINCIA","INDIRIZZO","RESIDENZA","DOMICILIO","CELLULARE","FIRMA","STATO","CIVILE"]);
+const PARTICLES=new Set(["de","di","del","della","dei","degli","delle","da","dal","dalla","d'","la","lo","le","van","von","der","dos","mac","mc","san","santa"]);
+const RE_CF=/(?<![A-Za-z0-9])[A-Za-z]{6}[0-9LMNPQRSTUVlmnpqrstuv]{2}[ABCDEHLMPRSTabcdehlmprst][0-9LMNPQRSTUVlmnpqrstuv]{2}[A-Za-z][0-9LMNPQRSTUVlmnpqrstuv]{3}[A-Za-z](?![A-Za-z0-9])/g;
+const RE_EMAIL=/(?<![A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9])/g;
+const RE_PHONE=/(?<![\d+])(?:(?:\+|00)39[\s.\-]?)?(?:3\d{2}[\s.\-\/]?\d{3}[\s.\-]?\d{3,4}|0\d{1,3}[\s.\-\/]?\d{3,4}[\s.\-]?\d{3,4})(?![\d])/g;
+const RE_IBAN=/(?<![A-Z0-9])IT\s?\d{2}\s?[A-Z]\s?(?:\d\s?){10}(?:[0-9A-Z]\s?){11}[0-9A-Z](?![A-Z0-9])/g;
+const RE_SOTTO=new RegExp(`(?:[Ss]ottoscritt[oa]|SOTTOSCRITT[OA])(?:\\s*\\/\\s*[aoAO])?\\s*[,:\\-]?\\s*(?:(?:[Pp]rof|[Dd]ott|[Ss]ig|PROF|DOTT)\\.?(?:ssa|ra|SSA)?\\s+)?(${W}(?:[ \\t]+${W}){1,4})`,"gu");
+const RE_COGNOME=new RegExp(`(?<![\\p{L}])(?:COGNOME|Cognome)(?![ \\t]+e[ \\t]+[Nn]ome)(?![ \\t]+E[ \\t]+NOME)[ \\t]*[:\\-]?[ \\t]*(${W}(?:[ \\t]+${W}){0,2})`,"gu");
+const RE_NOME=new RegExp(`(?<![\\p{L}])(?:NOME|Nome)(?![ \\t]+e[ \\t]+[Cc]ognome)(?![ \\t]+E[ \\t]+COGNOME)[ \\t]*[:\\-]?[ \\t]*(${W}(?:[ \\t]+${W}){0,2})`,"gu");
+const RE_NOMECOGN=new RegExp(`(?<![\\p{L}])(?:[Nn]ome\\s+e\\s+[Cc]ognome|NOME\\s+E\\s+COGNOME|[Cc]ognome\\s+e\\s+[Nn]ome|COGNOME\\s+E\\s+NOME|[Cc]andidat[oa]|CANDIDAT[OA]|[Ff]irma|FIRMA)[ \\t]*[:\\-][ \\t]*(${W}(?:[ \\t]+${W}){1,4})`,"gu");
+const RE_TITLE=new RegExp(`(?<![\\p{L}])(?:Prof\\.?(?:ssa)?|Dott\\.?(?:ssa)?|Dr\\.?|Sig\\.?(?:ra)?|Ing\\.|Avv\\.|Arch\\.|PROF\\.|DOTT\\.)[ \\t]+(${W}(?:[ \\t]+${W}){0,3})`,"gu");
+const CITY=`${W}(?:[ \\t\\-]+(?:${W}|di|del|sul|sulla|in|al|d')){0,4}`;
+const RE_NATO=new RegExp(`(?:[Nn]at[oa]|NAT[OA])(?:\\s*\\/\\s*[aoAO])?\\s+(?:a|ad|in|A|AD|IN)\\s+(${CITY})(?:\\s*\\(([A-Z]{2})\\))?`,"gu");
+const RE_RESID=new RegExp(`(?:[Rr]esident[ei]|RESIDENTE|[Dd]omiciliat[oa]|DOMICILIATO|[Cc]omune\\s+di\\s+residenza|[Cc]omune\\s+di\\s+nascita|[Ll]uogo\\s+di\\s+nascita)\\s*[:\\-]?\\s*(?:(?:a|ad|in|nel\\s+comune\\s+di|A|IN)\\s+)?(${CITY})(?:\\s*\\(([A-Z]{2})\\))?`,"gu");
+const RE_CITYPROV=new RegExp(`(${CITY})[ \\t]*\\(([A-Z]{2})\\)`,"gu");
+const RE_CAP=new RegExp(`(?:(?:C\\.?A\\.?P\\.?|cap)\\s*[:\\-]?\\s*(\\d{5}))|(?:(?<!\\d)(\\d{5})[ \\t]+(?=${W}(?:[ \\t]+${W}){0,4}[ \\t]*\\([A-Z]{2}\\)))`,"gu");
+const RE_ADDR=/(?<![\p{L}])(?:[Vv]ia|[Vv]iale|[Pp]iazza|[Pp]iazzale|[Pp]\.zza|[Cc]orso|[Ll]argo|[Vv]icolo|[Ss]trada|[Cc]ontrada|[Ll]ocalit[àa]|[Ll]oc\.|[Bb]orgo|VIA|VIALE|PIAZZA|CORSO|LARGO)\s+[^\n,;()]{2,40}?,?\s*(?:n\.?\s*|n°\s*|civico\s*|N\.?\s*)?\d{1,4}\s*[A-Za-z]?(?:\/\s*[A-Za-z0-9]+)?(?![\d\p{L}])/gu;
+const RE_DOC=/(?:carta\s+d['’]identit[àa]|documento(?:\s+di\s+riconoscimento)?|passaporto|patente(?:\s+di\s+guida)?|C\.I\.)[^\n]{0,40}?(?<![\p{L}])n(?:\.|°|º|umero)?\s*:?\s*([A-Z]{0,3}\s?\d{4,9}[A-Z]{0,2})(?![A-Z0-9])/giu;
+const RE_MATR=/matricola\s*(?:n\.?|n°|numero)?\s*:?\s*([A-Z0-9]{4,12})(?![A-Z0-9])/giu;
+const INST_HEAD="Universit[àa]|UNIVERSIT[ÀA]|Politecnico|POLITECNICO|Istituto|ISTITUTO|Liceo|LICEO|Conservatorio|CONSERVATORIO|Accademia|ACCADEMIA|Scuola|SCUOLA|Ufficio\\s+Scolastico|Ministero|MINISTERO|Fondazione|Ente|Centro|Collegio|I\\.?\\s?I\\.?\\s?S\\.?|I\\.?\\s?T\\.?\\s?I\\.?\\s?S\\.?|I\\.?\\s?T\\.?\\s?C\\.?|I\\.?\\s?P\\.?\\s?S\\.?\\s?I\\.?\\s?A\\.?|I\\.?\\s?S\\.?\\s?I\\.?\\s?S\\.?|I\\.?\\s?C\\.?|ITIS|IPSIA|IIS|ISIS|ITC|ITCG|ITET|IPSSAR|AFAM";
+const INST_W=`(?:[${UC}][\\p{L}]*['’](?=[ \\t])|${W}|"[^"\\n]{2,40}"|“[^”\\n]{2,40}”|«[^»\\n]{2,40}»|\\d{1,3}°?|di|degli|del|della|dei|delle|d'|e|per|in|ed|la|san|santa)`;
+const RE_INST=new RegExp(`(?<![\\p{L}])(?:${INST_HEAD})(?:[ \\t]+${INST_W}){1,10}`,"gu");
+const INST_TRAIL=/(?:\s+(?:di|degli|del|della|dei|delle|d'|e|per|in|ed|la|\d{1,3}°?))+$/u;
+
+/* ============================== stato pratica corrente ============================== */
+let cur=null;   // {file,text,shift,entities:[],insts:[],dates:{}}
+function newEntity(type,original,synthetic,extra={}){return {id:uid(),type,original,synthetic,on:true,...extra};}
+function textHas(t){return cur&&cur.textLow.includes(t.toLowerCase());}
+function usedSynth(){return new Set(cur.entities.flatMap(e=>e.units?e.units.map(u=>u[1].toLowerCase()):[String(e.synthetic).toLowerCase()]));}
+
+/* Persone: divise in "unità" (particelle unite al cognome), ogni unità -> unità sintetica */
+function nameUnits(full){
+  const toks=normSp(full).split(" ").filter(Boolean), out=[];
+  for(let i=0;i<toks.length;i++){
+    const t=toks[i];
+    if(PARTICLES.has(t.toLowerCase())&&i<toks.length-1){out.push(t+" "+toks[++i]);}
+    else if(/^d'/i.test(t)&&t.length>2) out.push(t); else out.push(t);
+  }
+  return out;
+}
+const unitMap=new Map(); // per pratica corrente: unità originale(lower) -> sintetica
+function synthUnit(u){
+  const k=u.toLowerCase(); if(unitMap.has(k)) return unitMap.get(k);
+  const used=usedSynth(); let s, tries=0;
+  const isFirst=FIRST_SET.has(k), fem=FEM_SET.has(k);
+  do{ s=isFirst?pick(fem?NOMI_F:NOMI_M):pick(COGNOMI); tries++; }while((used.has(s.toLowerCase())||textHas(s)||[...unitMap.values()].includes(s))&&tries<200);
+  unitMap.set(k,s); return s;
+}
+function addPerson(full,src){
+  const clean=cleanName(full); if(!clean) return null;
+  const units=nameUnits(natural(clean)); if(!units.length) return null;
+  const key=units.map(u=>u.toLowerCase()).sort().join("|");
+  const ex=cur.entities.find(e=>e.type==="persona"&&e.key===key); if(ex) return ex;
+  // persona contenuta in una già nota? (es. "Rossi" quando c'è "Mario Rossi") -> nessuna nuova riga
+  const sub=cur.entities.find(e=>e.type==="persona"&&units.every(u=>e.units.some(x=>x[0].toLowerCase()===u.toLowerCase())));
+  if(sub) return sub;
+  const pairs=units.map(u=>[u,synthUnit(u)]);
+  const e=newEntity("persona",natural(clean),pairs.map(p=>p[1]).join(" "),{key,units:pairs,src});
+  cur.entities.push(e); return e;
+}
+function cleanName(s){
+  const toks=normSp(s).split(" "); const out=[];
+  for(const t of toks){
+    const up=t.toUpperCase().replace(/[.,:;]+$/,"");
+    if(NAME_STOP.has(up)) break;
+    if(!/^\p{Lu}/u.test(t)&&!PARTICLES.has(t.toLowerCase())) break;
+    out.push(t.replace(/[.,:;]+$/,""));
+  }
+  while(out.length&&PARTICLES.has(out[out.length-1].toLowerCase())) out.pop();
+  const r=out.join(" ");
+  return r.replace(/[^\p{L}]/gu,"").length>=3?r:"";
+}
+function addExact(type,original,genFn,extra={}){
+  original=normSp(original); if(!original) return null;
+  const k=type+"|"+original.toLowerCase().replace(/[\s.\-\/]/g,"");
+  const ex=cur.entities.find(e=>e.k===k); if(ex) return ex;
+  let s,t=0; const used=usedSynth();
+  do{s=genFn(original);t++;}while((used.has(s.toLowerCase())||textHas(s))&&t<100);
+  const e=newEntity(type,original,s,{k,...extra}); cur.entities.push(e); return e;
+}
+function addCity(name,prov){
+  name=natural(cleanCity(name)); if(!name) return;
+  const e=addExact("luogo",name,()=>{let c;do{c=pick(CITTA);}while(c[0].toLowerCase()===name.toLowerCase());return c[0];});
+  if(e&&prov&&PROV.has(prov)){
+    e.prov=e.prov||prov;
+    if(!e.sprov){const c=CITTA.find(x=>x[0].toLowerCase()===e.synthetic.toLowerCase());e.sprov=c?c[1]:"XX";}
+  }
+}
+const CITY_STOP=new Set(["il","la","lo","in","via","viale","piazza","corso","prov","provincia","cap","codice","italia","italiana","italiano","comune","data","nato","nata"]);
+function cleanCity(s){
+  const toks=normSp(s).split(" "); const out=[];
+  for(const t of toks){ if(CITY_STOP.has(t.toLowerCase())) break; if(/^\d/.test(t)) break; out.push(t); }
+  while(out.length&&/^(di|del|sul|sulla|in|al|d')$/i.test(out[out.length-1])) out.pop();
+  const r=out.join(" "); return r.length>=2?r:"";
+}
+
+function detectAll(text){
+  cur.textLow=text.toLowerCase();
+  unitMap.clear();
+  const each=(re,f)=>{re.lastIndex=0;for(const m of text.matchAll(re)) f(m);};
+  // persone
+  let cogn=null,nome=null;
+  each(RE_COGNOME,m=>{if(!cogn) cogn=cleanName(m[1]);});
+  each(RE_NOME,m=>{if(!nome) nome=cleanName(m[1]);});
+  if(cogn&&nome) addPerson(nome+" "+cogn,"modulo");
+  each(RE_SOTTO,m=>addPerson(m[1],"sottoscritto"));
+  each(RE_NOMECOGN,m=>addPerson(m[1],"etichetta"));
+  if(cogn&&!nome) addPerson(cogn,"modulo"); if(nome&&!cogn) addPerson(nome,"modulo");
+  each(RE_TITLE,m=>addPerson(m[1],"titolo"));
+  // luoghi
+  each(RE_NATO,m=>addCity(m[1],m[2]));
+  each(RE_RESID,m=>addCity(m[1],m[2]));
+  each(RE_CITYPROV,m=>{if(PROV.has(m[2])) addCity(m[1],m[2]);});
+  // codici e contatti
+  each(RE_CF,m=>addExact("cf",m[0].toUpperCase(),()=>synthCF()));
+  each(RE_EMAIL,m=>addExact("email",m[0],o=>synthEmail(o)));
+  each(RE_IBAN,m=>addExact("iban",m[0],o=>shapeRandom(o,2)));
+  const taken=[]; for(const re of [RE_IBAN,RE_CF,RE_EMAIL]){re.lastIndex=0;for(const m of text.matchAll(re)) taken.push([m.index,m.index+m[0].length]);}
+  each(RE_PHONE,m=>{const s=m.index,e=s+m[0].length; if(taken.some(([a,b])=>s<b&&e>a)) return; if(m[0].replace(/\D/g,"").length>=9) addExact("telefono",m[0],o=>{const k=(o.match(/^(?:\+|00)39[\s.\-]?/)||[""])[0].length+1;return shapeRandom(o,k);});});
+  each(RE_ADDR,m=>addExact("indirizzo",m[0],o=>{const num=(o.match(/(\d{1,4})\s*[A-Za-z]?(?:\/\s*[A-Za-z0-9]+)?$/)||[,""])[1];return pick(VIE)+(num?", "+(1+rndInt(120)):"");}));
+  each(RE_CAP,m=>{const v=m[1]||m[2];addExact("cap",v,()=>pad(10000+rndInt(89999),5));});
+  each(RE_DOC,m=>addExact("documento",m[1],o=>shapeRandom(o)));
+  each(RE_MATR,m=>{if(/\d/.test(m[1])) addExact("documento",m[1],o=>shapeRandom(o));});
+  // date
+  cur.dates={};
+  for(const [re,parse] of dateParsers()){re.lastIndex=0;for(const m of text.matchAll(re)){const p=parse(m);if(p) cur.dates[p.n]=true;}}
+  // istituti
+  const insts=new Map();
+  each(RE_INST,m=>{let s=normSp(m[0]).replace(INST_TRAIL,"").replace(/[.,;:]+$/,"");if(s.split(" ").length<2) return; const k=s.toLowerCase(); if(!insts.has(k)) insts.set(k,s);});
+  // tieni solo i nomi più lunghi (scarta prefissi di altri)
+  const list=[...insts.values()].sort((a,b)=>b.length-a.length);
+  cur.insts=[];
+  for(const s of list) if(!cur.insts.some(x=>x.original.toLowerCase().startsWith(s.toLowerCase()))) cur.insts.push({original:s,synthetic:null});
+  for(const it of cur.insts) it.forms=[...new Set([...insts.values()].filter(f=>it.original.toLowerCase().startsWith(f.toLowerCase())))];
+  let gi=0; for(const it of cur.insts){const head=it.original.split(" ")[0].replace(/\.$/,""); it.synthetic=caseLike(it.original,(/^[A-ZÀ-Ý.\s]+$/.test(head)&&head.length<=6?"Istituto":head)+" "+GRECO[gi++%GRECO.length]+(gi>GRECO.length?" "+gi:""));}
+}
+function mainPerson(){
+  const ps=cur.entities.filter(e=>e.type==="persona"&&e.on);
+  return ps.find(e=>e.src==="sottoscritto")||ps.find(e=>e.src==="modulo"||e.src==="etichetta")||ps[0];
+}
+function synthEmail(o){
+  const p=mainPerson();
+  const user=p?p.units.map(u=>u[1]).join(".").toLowerCase().normalize("NFD").replace(/[^a-z.]/g,""):"utente"+rndInt(9999);
+  const pec=/pec/i.test(o.split("@")[1]||"");
+  return user+(rndInt(2)?"":rndInt(90)+10)+"@"+(pec?"pec-esempio.it":"posta-esempio.it");
+}
+
+/* ============================== motore di sostituzione ============================== */
+const TYPE_PRIO={istituto:0,email:1,cf:1,iban:1,documento:2,telefono:2,indirizzo:3,cap:4,data:4,persona:5,luogo:6,altro:3};
+const SEPTYPES=new Set(["telefono","iban","cf","documento","cap"]);
+function pairRegex(orig,type){
+  let body;
+  if(SEPTYPES.has(type)) body=[...orig.replace(/[\s.\-\/]/g,"")].map(escRe).join("[\\s.\\-\\/]?");
+  else body=normSp(orig).split(" ").map(s=>escRe(s).replace(/'/g,"['’]")).join("\\s+");
+  return new RegExp("(?<![\\p{L}\\p{N}])"+body+"(?![\\p{L}\\p{N}])","giu");
+}
+/* costruisce le regole da una pratica. dir: "anon" (originale->sintetico) | "deanon" (sintetico->originale) */
+function buildRules(c,dir){
+  const rules=[]; // {re,prio,type,to,upperCheck,protect}
+  const add=(from,to,type,opts={})=>{if(!from||!to||from===to&&!opts.protect) return; rules.push({re:pairRegex(from,type),prio:TYPE_PRIO[type]??3,type,to,...opts});};
+  for(const e of c.entities){
+    if(!e.on) continue;
+    if(e.type==="persona"){
+      for(const [o,s] of e.units) dir==="anon"?add(o,s,"persona",{cap:true}):add(s,o,"persona",{cap:true});
+    }else if(e.type==="luogo"){
+      if(e.prov&&e.sprov){const a=e.original+" ("+e.prov+")",b=e.synthetic+" ("+e.sprov+")";dir==="anon"?add(a,b,"indirizzo",{flexProv:true}):add(b,a,"indirizzo");}
+      dir==="anon"?add(e.original,e.synthetic,"luogo",{cap:true}):add(e.synthetic,e.original,"luogo",{cap:true});
+    }else{
+      dir==="anon"?add(e.original,e.synthetic,e.type):add(e.synthetic,e.original,e.type);
+    }
+  }
+  if(c.insts) for(const it of c.insts){
+    if(c.instAnon){
+      if(dir==="anon") for(const f of (it.forms||[it.original])) add(f,it.synthetic,"istituto");
+      else add(it.synthetic,it.original,"istituto");
+    }
+    else if(dir==="anon") for(const f of (it.forms||[it.original])) add(f,f,"istituto",{protect:true});
+  }
+  return rules;
+}
+function makeFinder(c,dir,stats){
+  const rules=buildRules(c,dir);
+  const useDates=dir==="anon"?c.dateOn:Object.keys(c.dateMap||{}).length>0;
+  return text=>{
+    const cands=[];
+    for(const r of rules){
+      r.re.lastIndex=0; let m;
+      while((m=r.re.exec(text))){
+        if(!m[0].length){r.re.lastIndex++;continue;}
+        const t=m[0];
+        cands.push({s:m.index,e:m.index+t.length,prio:r.prio,fn:()=>{
+          if(r.protect) return t;
+          if(r.cap){const ch=t[0];if(ch===ch.toLowerCase()) return null;}
+          stats[r.type]=(stats[r.type]||0)+1;
+          return caseLike(t,r.to);
+        }});
+      }
+    }
+    if(useDates) for(const [re,parse] of dateParsers()){
+      re.lastIndex=0; let m;
+      while((m=re.exec(text))){
+        const mm=m; cands.push({s:m.index,e:m.index+m[0].length,prio:TYPE_PRIO.data,fn:()=>{
+          const p=parse(mm); if(!p) return null;
+          let k;
+          if(dir==="anon"){k=p.n+c.shift; c.dateMap[k]=p.n;}
+          else {k=c.dateMap[p.n]; if(k===undefined) return null;}
+          stats.data=(stats.data||0)+1; return p.render(+k);
+        }});
+      }
+    }
+    cands.sort((a,b)=>a.s-b.s||(b.e-b.s)-(a.e-a.s)||a.prio-b.prio);
+    const out=[]; let end=0;
+    for(const cd of cands){ if(cd.s<end) continue; const r=cd.fn(); if(r==null) continue; out.push({s:cd.s,e:cd.e,text:r}); end=cd.e; }
+    return out.filter(r=>r.text!==text.slice(r.s,r.e));
+  };
+}
+function applyFinder(text,find){
+  const reps=find(text); if(!reps.length) return text;
+  let o="",l=0; for(const r of reps){o+=text.slice(l,r.s)+r.text;l=r.e;} return o+text.slice(l);
+}
+
+/* ============================== PDF: estrazione testo ============================== */
+let pdfjsLib=null;
+async function loadPdfjs(){
+  if(pdfjsLib) return pdfjsLib;
+  const lib=new Blob([unb64($("pdfjs-lib").textContent.trim())],{type:"text/javascript"});
+  const wk=new Blob([unb64($("pdfjs-worker").textContent.trim())],{type:"text/javascript"});
+  const urlLib=URL.createObjectURL(lib), urlWk=URL.createObjectURL(wk);
+  globalThis.pdfjsWorker=await import(urlWk);          // motore di analisi nella pagina
+  pdfjsLib=await import(urlLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=urlWk;
+  return pdfjsLib;
+}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function withTimeout(promise,ms,what){
+  let t; return Promise.race([promise,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(what+": nessuna risposta dopo "+Math.round(ms/1000)+" secondi")),ms);})]).finally(()=>clearTimeout(t));
+}
+async function extractPdf(file,onProg=()=>{}){
+  onProg(2,"Caricamento del lettore PDF…"); await tick();
+  const lib=await withTimeout(loadPdfjs(),60000,"Caricamento del lettore PDF");
+  onProg(8,"Apertura del documento…"); await tick();
+  const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,disableFontFace:true,useSystemFonts:false,enableXfa:false,stopAtErrors:false});
+  task.onPassword=()=>{try{task.destroy();}catch(e){}};
+  const pdf=await withTimeout(task.promise,60000,"Apertura del PDF (se è protetto da password, rimuovila prima)");
+  const pages=[];
+  for(let p=1;p<=pdf.numPages;p++){
+    onProg(10+Math.round(80*(p-1)/pdf.numPages),"Lettura pagina "+p+" di "+pdf.numPages+"…"); await tick();
+    const page=await withTimeout(pdf.getPage(p),60000,"Pagina "+p);
+    const tc=await withTimeout(page.getTextContent(),60000,"Testo della pagina "+p);
+    let s="",prev=null;
+    for(const it of tc.items){
+      if(!("str" in it)) continue;
+      if(prev&&!prev.hasEOL){
+        const sameLine=Math.abs(it.transform[5]-prev.transform[5])<2;
+        if(!sameLine) s+="\n";
+        else{const gap=it.transform[4]-(prev.transform[4]+prev.width); if(gap>1&&!/\s$/.test(s)&&!/^\s/.test(it.str)) s+=gap>25?"   ":" ";}
+      }
+      s+=it.str; if(it.hasEOL) s+="\n"; prev=it;
+    }
+    // valori dei campi di modulo compilati
+    try{
+      const ann=await page.getAnnotations(); const f=[];
+      for(const a of ann){ if(a.fieldType==="Tx"&&a.fieldValue&&String(a.fieldValue).trim()) f.push((a.alternativeText||a.fieldName||"Campo")+": "+String(a.fieldValue).trim()); }
+      if(f.length) s+="\n[Campi del modulo]\n"+f.join("\n");
+    }catch(e){}
+    pages.push(s.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim());
+  }
+  try{await task.destroy();}catch(e){}
+  return pages;
+}
+async function docxText(file){
+  const zip=await JSZip.loadAsync(file); const x=parseXml(await zip.file("word/document.xml").async("string"));
+  const Wn=x.documentElement.namespaceURI;
+  return containerTexts(x,Wn,"p",new Set(["t"]),new Set(["tab","br"]),new Set()).join("\n");
+}
+
+/* ============================== XML / DOCX ============================== */
+const XML_NS="http://www.w3.org/XML/1998/namespace";
+function parseXml(s){const d=new DOMParser().parseFromString(s,"application/xml");if(d.getElementsByTagName("parsererror").length)throw new Error("XML non valido nel documento");return d;}
+function serXml(d){let s=new XMLSerializer().serializeToString(d);if(!s.startsWith("<?xml"))s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+s;return s;}
+function groupSegments(doc,ns,containerLocal,textL,breakL,exclL){
+  const groups=new Map();
+  for(const el of doc.getElementsByTagNameNS(ns,"*")){
+    const ln=el.localName,isT=textL.has(ln),isB=breakL.has(ln); if(!isT&&!isB) continue;
+    let p=el.parentNode,cont=null;
+    while(p&&p.nodeType===1){if(exclL.has(p.localName)){cont=null;break;}if(p.localName===containerLocal&&p.namespaceURI===ns){cont=p;break;}p=p.parentNode;}
+    if(!cont) continue; if(!groups.has(cont)) groups.set(cont,[]);
+    groups.get(cont).push(isT?{node:el,text:el.textContent}:{node:null,text:"\n"});
+  }
+  return groups;
+}
+function applySegments(segs,find){
+  let full=""; for(const s of segs){s.start=full.length;full+=s.text;s.end=full.length;}
+  if(!/\S/.test(full)) return;
+  const reps=find(full); if(!reps.length) return;
+  const texts=segs.map(s=>s.text),changed=new Set();
+  for(let r=reps.length-1;r>=0;r--){
+    const rep=reps[r]; let placed=false;
+    for(let i=0;i<segs.length;i++){
+      const sg=segs[i]; if(sg.end<=rep.s||sg.start>=rep.e||!sg.node) continue;
+      const ls=Math.max(rep.s,sg.start)-sg.start,le=Math.min(rep.e,sg.end)-sg.start;
+      texts[i]=texts[i].slice(0,ls)+(placed?"":rep.text)+texts[i].slice(le); placed=true; changed.add(i);
+    }
+  }
+  for(const i of changed){segs[i].node.textContent=texts[i];segs[i].node.setAttributeNS(XML_NS,"xml:space","preserve");}
+}
+function containerTexts(doc,ns,cl,tl,bl,xl){return [...groupSegments(doc,ns,cl,tl,bl,xl).values()].map(s=>s.map(x=>x.text).join(""));}
+async function processDocx(zip,find){
+  const parts=Object.keys(zip.files).filter(p=>/^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/.test(p));
+  if(!parts.includes("word/document.xml")) throw new Error("non è un documento Word valido");
+  let preview="";
+  for(const p of parts){
+    const d=parseXml(await zip.file(p).async("string")),Wn=d.documentElement.namespaceURI;
+    for(const segs of groupSegments(d,Wn,"p",new Set(["t","delText"]),new Set(["tab","br","cr"]),new Set()).values()) applySegments(segs,find);
+    zip.file(p,serXml(d));
+    if(p==="word/document.xml") preview=containerTexts(d,Wn,"p",new Set(["t"]),new Set(["tab","br"]),new Set()).join("\n");
+  }
+  for(const p of ["docProps/core.xml","docProps/app.xml"]){
+    const f=zip.file(p); if(!f) continue; const d=parseXml(await f.async("string"));
+    for(const el of [...d.getElementsByTagName("*")]) if(!el.children.length&&el.textContent){const t=applyFinder(el.textContent,find);if(t!==el.textContent)el.textContent=t;}
+    zip.file(p,serXml(d));
+  }
+  // collegamenti mailto:
+  for(const rp of Object.keys(zip.files).filter(p=>/^word\/_rels\/.*\.rels$/.test(p))){
+    const d=parseXml(await zip.file(rp).async("string")); let ch=false;
+    for(const rel of d.getElementsByTagName("Relationship")){const tg=rel.getAttribute("Target")||"";if(/^mailto:/i.test(tg)){const n=applyFinder(decodeURIComponent(tg),find);if(n!==tg){rel.setAttribute("Target",n);ch=true;}}}
+    if(ch) zip.file(rp,serXml(d));
+  }
+  return preview;
+}
+const xmlEsc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+async function makeDocx(text,title){
+  const zip=new JSZip();
+  zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  zip.file("_rels/.rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  const paras=[`<w:p><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t xml:space="preserve">${xmlEsc(title)}</w:t></w:r></w:p>`]
+    .concat(text.split("\n").map(l=>`<w:p><w:pPr><w:spacing w:after="40"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="21"/></w:rPr><w:t xml:space="preserve">${xmlEsc(l)}</w:t></w:r></w:p>`));
+  zip.file("word/document.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+
+/* ============================== PDF: generazione semplice ============================== */
+const WINANSI={"€":128,"‚":130,"„":132,"…":133,"‘":145,"’":146,"“":147,"”":148,"•":149,"–":150,"—":151,"™":153,"š":154,"œ":156,"Š":138,"Œ":140,"ž":158,"Ž":142,"Ÿ":159};
+function pdfStr(s){
+  let o="";
+  for(const ch of s){
+    let c=ch.codePointAt(0);
+    if(WINANSI[ch]) c=WINANSI[ch]; else if(c>255||(c>=128&&c<160)) c=63;
+    if(c===40||c===41||c===92) o+="\\"+ch; else if(c<32||c>126) o+="\\"+c.toString(8).padStart(3,"0"); else o+=ch;
+  }
+  return o;
+}
+function wrapLines(text,max){
+  const out=[];
+  for(const raw of text.split("\n")){
+    let l=raw.replace(/\t/g,"    ");
+    if(!l){out.push("");continue;}
+    while(l.length>max){let k=l.lastIndexOf(" ",max);if(k<max*0.5)k=max;out.push(l.slice(0,k));l=l.slice(k).replace(/^ /,"");}
+    out.push(l);
+  }
+  return out;
+}
+function makePdf(text,title){
+  const lines=wrapLines(text,98), perPage=62, pages=[];
+  for(let i=0;i<Math.max(lines.length,1);i+=perPage) pages.push(lines.slice(i,i+perPage));
+  const objs=[]; // stringhe degli oggetti, indice = numero-1
+  objs[0]="<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  const kidsRef=[];
+  pages.forEach((pl,pi)=>{
+    let cs="BT /F1 9.5 Tf 12 TL 50 800 Td\n";
+    if(pi===0) cs+="/F2 12 Tf ("+pdfStr(title)+") Tj T* T* /F1 9.5 Tf\n";
+    for(const l of pl) cs+="("+pdfStr(l)+") Tj T*\n";
+    cs+="ET\nBT /F1 8 Tf 50 30 Td (Pagina "+(pi+1)+" di "+pages.length+" - documento anonimizzato) Tj ET";
+    const cn=objs.length+1; objs.push("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream");
+    const pn=objs.length+1; objs.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+cn+" 0 R >>");
+    kidsRef.push(pn+" 0 R");
+  });
+  objs[1]="<< /Type /Pages /Kids ["+kidsRef.join(" ")+"] /Count "+kidsRef.length+" >>";
+  let out="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"; const offs=[];
+  objs.forEach((o,i)=>{offs.push(out.length);out+=(i+1)+" 0 obj\n"+o+"\nendobj\n";});
+  const x=out.length;
+  out+="xref\n0 "+(objs.length+1)+"\n0000000000 65535 f \n"+offs.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("");
+  out+="trailer\n<< /Size "+(objs.length+1)+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF";
+  const bytes=new Uint8Array(out.length); for(let i=0;i<out.length;i++) bytes[i]=out.charCodeAt(i)&255;
+  return new Blob([bytes],{type:"application/pdf"});
+}
+
+/* ============================== UI comune ============================== */
+function msg(el,cls,html){$(el).innerHTML=html?`<div class="msg ${cls}">${html}</div>`:"";}
+function updateHeader(){
+  if(!vault){$("hdrStatus").textContent="Bloccato";$("btnLock").classList.add("hidden");return;}
+  $("hdrStatus").textContent="🔓 Archivio "+VID.slice(0,6)+" · "+vault.cases.length+" pratiche";$("btnLock").classList.remove("hidden");
+}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}const o=btn.textContent;btn.textContent="Copiato ✓";setTimeout(()=>btn.textContent=o,1400);}
+const safeName=s=>s.replace(/[\\\/:*?"<>|]+/g,"_").slice(0,80);
+
+/* ---------- login ---------- */
+let pending=null;
+async function doLogin(){
+  const pw=$("pw").value; if(!pw){msg("loginMsg","err","Inserisci la password.");return;}
+  if(!window.crypto||!crypto.subtle){msg("loginMsg","err","Browser non supportato: usa Chrome, Edge o Firefox aggiornati.");return;}
+  $("btnLogin").disabled=true; msg("loginMsg","info","Calcolo della chiave in corso…");
+  try{
+    const k=await deriveKeys(pw); const rec=localStorage.getItem(LS_PREFIX+k.vid);
+    if(rec) unlock(k,await decryptVault(JSON.parse(rec),k.aes,k.vid));
+    else{pending={k,pw};$("newVaultBox").classList.remove("hidden");$("btnCreate").classList.remove("hidden");msg("loginMsg","","");$("pw2").focus();}
+  }catch(e){msg("loginMsg","err","Impossibile aprire l'archivio: "+escH(e.message||e));}
+  finally{$("btnLogin").disabled=false;}
+}
+async function doCreate(){
+  if(!pending||$("pw").value!==pending.pw){msg("loginMsg","err","La password è cambiata: premi di nuovo Accedi.");return;}
+  if($("pw2").value!==pending.pw){msg("loginMsg","err","Le due password non coincidono.");return;}
+  if(pending.pw.length<8){msg("loginMsg","err","Usa una password di almeno 8 caratteri.");return;}
+  unlock(pending.k,{v:1,created:new Date().toISOString(),cases:[]}); await saveVault();
+}
+function unlock(k,v){
+  AESK=k.aes;VID=k.vid;vault=v;pending=null;
+  $("pw").value="";$("pw2").value="";$("newVaultBox").classList.add("hidden");$("btnCreate").classList.add("hidden");msg("loginMsg","","");
+  $("vLogin").classList.add("hidden");$("vApp").classList.remove("hidden");updateHeader();renderCases();touch();
+}
+function lock(){
+  AESK=null;VID=null;vault=null;cur=null;deIn=[];deOut=[];unitMap.clear();
+  $("reviewBox").classList.add("hidden");$("deRes").classList.add("hidden");$("srcText").value="";$("anonPrev").textContent="";$("dePrev").textContent="";$("taDe").value="";
+  msg("pdfMsg","","");renderDeFiles();
+  $("vApp").classList.add("hidden");$("vLogin").classList.remove("hidden");updateHeader();$("pw").focus();
+}
+let idleT=null;
+function touch(){clearTimeout(idleT);if(vault)idleT=setTimeout(()=>{lock();msg("loginMsg","info","Sessione bloccata per inattività.");},20*60*1000);}
+["click","keydown","mousemove"].forEach(ev=>document.addEventListener(ev,()=>{if(vault)touch();},{passive:true}));
+$("btnLogin").onclick=doLogin;$("btnCreate").onclick=doCreate;$("btnLock").onclick=lock;
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});$("pw2").addEventListener("keydown",e=>{if(e.key==="Enter")doCreate();});
+$("btnImportLogin").onclick=()=>$("fImportLogin").click();
+$("fImportLogin").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=="anonimizzatore-domande"||!j.id)throw new Error("file non riconosciuto");
+    if(localStorage.getItem(LS_PREFIX+j.id)&&!confirm("Esiste già un archivio per la stessa password. Sostituirlo con il backup?"))return;
+    localStorage.setItem(LS_PREFIX+j.id,JSON.stringify({iv:j.iv,ct:j.ct}));msg("loginMsg","ok","Backup importato. Ora accedi con la sua password.");
+  }catch(err){msg("loginMsg","err","Importazione non riuscita: "+escH(err.message));}
+};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  for(const t of ["anon","deanon","cases","help"]) $("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab);
+  if(b.dataset.tab==="cases") renderCases(); if(b.dataset.tab==="deanon") renderCaseSel();
+});
+function setupDrop(dropId,inputId,onFiles){
+  const d=$(dropId),inp=$(inputId);
+  d.onclick=()=>inp.click(); inp.onchange=()=>{if(inp.files.length)onFiles([...inp.files]);inp.value="";};
+  d.ondragover=e=>{e.preventDefault();d.classList.add("over");}; d.ondragleave=()=>d.classList.remove("over");
+  d.ondrop=e=>{e.preventDefault();d.classList.remove("over");if(e.dataTransfer.files.length)onFiles([...e.dataTransfer.files]);};
+}
+const extOf=n=>(n.match(/\.([^.]+)$/)||[,""])[1].toLowerCase();
+
+/* ============================== 1. ANONIMIZZA ============================== */
+const TYPE_LBL={persona:"Persona",luogo:"Luogo",indirizzo:"Indirizzo",cap:"CAP",cf:"Cod. fiscale",email:"E-mail/PEC",telefono:"Telefono",iban:"IBAN",documento:"N. documento",istituto:"Istituto",altro:"Altro",data:"Data"};
+function prog(pct,label){
+  if(pct==null){$("pdfProg").classList.add("hidden");return;}
+  $("pdfProg").classList.remove("hidden"); $("pdfProgLbl").textContent=label; $("pdfProgPct").textContent=pct+"%"; $("pdfProgBar").style.width=pct+"%";
+}
+let busy=false;
+setupDrop("dropPdf","fPdf",async files=>{
+  if(busy) return; busy=true;
+  const f=files[0]; msg("pdfMsg","",""); prog(1,"Lettura di «"+f.name+"»…");
+  $("reviewBox").classList.add("hidden");
+  try{
+    const ext=extOf(f.name); let pages;
+    if(ext==="pdf") pages=await extractPdf(f,prog);
+    else if(ext==="docx") pages=[await docxText(f)];
+    else pages=[await f.text()];
+    const text=pages.map((p,i)=>pages.length>1?"——— Pagina "+(i+1)+" ———\n"+p:p).join("\n\n");
+    if(text.replace(/\s|———|Pagina \d+/g,"").length<40){prog(null);msg("pdfMsg","err","Nel file non c'è testo leggibile: probabilmente è una scansione. Passalo prima in un programma di OCR e riprova.");return;}
+    prog(92,"Ricerca dei dati sensibili…"); await tick();
+    let sh=0; while(Math.abs(sh)<60) sh=rndInt(611)-305;
+    cur={file:f.name,text,shift:sh,entities:[],insts:[],dateMap:{},dateOn:true,instAnon:false};
+    detectAll(text);
+    prog(97,"Preparazione dell'anteprima…"); await tick();
+    $("srcText").value=text; $("oDates").checked=true; $("oInst").checked=false;
+    $("shiftLbl").textContent=(sh>0?"+":"")+sh+" giorni";
+    renderEntities(); refreshPreview();
+    $("reviewBox").classList.remove("hidden"); msg("saveMsg","","");
+    prog(null); msg("pdfMsg","ok","Letto «"+escH(f.name)+"»: "+pages.length+" pagine, "+text.length.toLocaleString("it")+" caratteri.");
+  }catch(e){console.error(e);prog(null);msg("pdfMsg","err","Errore nella lettura: "+escH(e.message||e));}
+  finally{busy=false;}
+});
+function renderEntities(){
+  const order=["persona","cf","luogo","indirizzo","cap","email","telefono","iban","documento","istituto","altro"];
+  const ents=[...cur.entities].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
+  let html=ents.map(e=>`<tr data-id="${e.id}"><td><input type="checkbox" data-act="on" ${e.on?"checked":""}></td><td><span class="ty ${e.type}">${TYPE_LBL[e.type]}</span></td>
+    <td>${escH(e.original)}${e.prov?` <span class="muted">(${escH(e.prov)})</span>`:""}</td>
+    <td><div class="row" style="flex-wrap:nowrap"><input type="text" data-act="syn" value="${escH(e.synthetic)}" ${e.type==="persona"?"title='Per le persone usa ↻ per generare un nuovo nome'":""}><button class="sec mini" data-act="regen" title="Genera un altro valore">↻</button></div></td>
+    <td><button class="sec mini" data-act="del" title="Rimuovi">✕</button></td></tr>`).join("");
+  const ds=Object.keys(cur.dates).map(Number).sort((a,b)=>a-b);
+  if(ds.length) html+=`<tr><td><input type="checkbox" disabled ${$("oDates").checked?"checked":""}></td><td><span class="ty data">Date</span></td><td colspan="3" class="muted">${ds.length} date trovate, es. ${ds.slice(0,4).map(n=>escH(fmtDay(n))+" → "+escH(fmtDay(n+cur.shift))).join(" · ")}${ds.length>4?" …":""}</td></tr>`;
+  $("entBody").innerHTML=html||'<tr><td colspan="5" class="muted">Nessun dato trovato automaticamente: aggiungilo selezionandolo nel testo.</td></tr>';
+  $("entCount").textContent="("+cur.entities.length+" voci, "+ds.length+" date)";
+  $("instList").innerHTML=cur.insts.length?cur.insts.map(i=>`<span class="chip">${escH(i.original)}</span>`).join(" "):"Nessun istituto riconosciuto automaticamente (puoi aggiungerli selezionandoli nel testo, tipo «Istituto»).";
+}
+$("entBody").addEventListener("input",e=>{
+  const tr=e.target.closest("tr"); if(!tr||!tr.dataset.id) return; const ent=cur.entities.find(x=>x.id===tr.dataset.id); if(!ent) return;
+  const a=e.target.dataset.act;
+  if(a==="on") ent.on=e.target.checked;
+  if(a==="syn"){
+    const v=normSp(e.target.value); if(!v) return;
+    if(ent.type==="persona"){const parts=v.split(" ");if(parts.length===ent.units.length){ent.units.forEach((u,i)=>{u[1]=parts[i];unitMap.set(u[0].toLowerCase(),parts[i]);});ent.synthetic=v;}}
+    else ent.synthetic=v;
+  }
+  refreshPreview();
+});
+$("entBody").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return; const tr=b.closest("tr"); const ent=cur.entities.find(x=>x.id===tr.dataset.id); if(!ent) return;
+  if(b.dataset.act==="del"){cur.entities=cur.entities.filter(x=>x!==ent);}
+  if(b.dataset.act==="regen"){
+    if(ent.type==="persona"){for(const u of ent.units){unitMap.delete(u[0].toLowerCase());u[1]=synthUnit(u[0]);}ent.synthetic=ent.units.map(u=>u[1]).join(" ");}
+    else{const g=GEN[ent.type];if(g){ent.synthetic=g(ent.original);if(ent.type==="luogo"){const c=CITTA.find(x=>x[0].toLowerCase()===ent.synthetic.toLowerCase());ent.sprov=c?c[1]:ent.sprov;}}}
+  }
+  renderEntities(); refreshPreview();
+});
+const GEN={
+  luogo:o=>{let c;do{c=pick(CITTA);}while(c[0].toLowerCase()===o.toLowerCase());return c[0];},
+  indirizzo:o=>pick(VIE)+", "+(1+rndInt(120)),
+  cap:()=>pad(10000+rndInt(89999),5), cf:()=>synthCF(), email:o=>synthEmail(o),
+  telefono:o=>shapeRandom(o,(o.match(/^(?:\+|00)39[\s.\-]?/)||[""])[0].length+1), iban:o=>shapeRandom(o,2),
+  documento:o=>shapeRandom(o), altro:()=>"DATO-"+shapeRandom("A0A0"), istituto:o=>caseLike(o,o.split(" ")[0]+" "+pick(GRECO))
+};
+$("oDates").onchange=()=>{cur.dateOn=$("oDates").checked;renderEntities();refreshPreview();};
+$("oInst").onchange=()=>{cur.instAnon=$("oInst").checked;refreshPreview();};
+$("btnAddSel").onclick=()=>{
+  const ta=$("srcText"); const sel=normSp(ta.value.slice(ta.selectionStart,ta.selectionEnd));
+  if(!sel){msg("saveMsg","warn","Seleziona prima un testo nel riquadro «Testo estratto».");return;}
+  const t=$("addType").value;
+  if(t==="persona"){const units=nameUnits(natural(sel));const pairs=units.map(u=>[u,synthUnit(u)]);cur.entities.push(newEntity("persona",natural(sel),pairs.map(p=>p[1]).join(" "),{key:units.map(u=>u.toLowerCase()).sort().join("|"),units:pairs,src:"manuale"}));}
+  else if(t==="istituto"){if(!cur.insts.some(i=>i.original.toLowerCase()===sel.toLowerCase())) cur.insts.push({original:sel,synthetic:GEN.istituto(sel),forms:[sel]});}
+  else addExact(t,sel,GEN[t]);
+  msg("saveMsg","",""); renderEntities(); refreshPreview();
+};
+let anonText="";
+function currentCase(){return {entities:cur.entities,insts:cur.insts,instAnon:cur.instAnon,dateOn:cur.dateOn,shift:cur.shift,dateMap:{}};}
+function refreshPreview(){
+  const c=currentCase(), stats={};
+  anonText=applyFinder(cur.text,makeFinder(c,"anon",stats));
+  cur.dateMapTmp=c.dateMap;
+  $("anonPrev").textContent=anonText;
+  // residui: valori originali ancora presenti
+  let chk=anonText; if(!cur.instAnon) for(const it of cur.insts) for(const f of (it.forms||[it.original])) chk=chk.replace(pairRegex(f,"istituto")," ");
+  const left=[];
+  for(const e of cur.entities){ if(!e.on) continue;
+    const vals=e.type==="persona"?e.units.map(u=>u[0]).filter(u=>u.replace(/[^\p{L}]/gu,"").length>=3):[e.original];
+    for(const v of vals){const re=pairRegex(v,e.type);re.lastIndex=0;if(re.test(chk)) left.push(v);}
+  }
+  for(const re of [RE_CF,RE_EMAIL,RE_IBAN]){re.lastIndex=0;for(const m of anonText.matchAll(re)) if(!cur.entities.some(e=>e.on&&e.synthetic.toLowerCase()===m[0].toLowerCase())) left.push(m[0]);}
+  $("anonWarn").innerHTML=left.length?`<div class="msg warn">⚠️ Ancora presenti nel testo: ${[...new Set(left)].map(v=>`<span class="chip">${escH(v)}</span>`).join(" ")}<br><span class="muted">Di solito sono occorrenze in minuscolo o spezzate: verifica e, se serve, aggiungile.</span></div>`:'<div class="msg ok">✓ Nessun dato originale riconosciuto rimasto nel testo.</div>';
+  $("llmPrompt").textContent=llmPrompt();
+}
+function llmPrompt(){
+  const p=mainPerson();
+  return `Ti allego:
+1) la domanda di candidatura del/della docente ${p?p.synthetic:"(vedi documento)"} per una posizione in una scuola secondaria di secondo grado;
+2) un template di lettera (.docx) per la richiesta di verifica dei titoli.
+
+Compito:
+- Individua TUTTI i titoli, servizi e certificazioni dichiarati (lauree, diplomi, abilitazioni, master, dottorati, corsi di perfezionamento, certificazioni linguistiche/informatiche, servizi prestati presso scuole) e l'istituto o ente che li ha rilasciati o presso cui sono stati svolti.
+- Per ciascun istituto/ente genera UN documento .docx compilando il template allegato, che chieda la conferma dei titoli/servizi dichiarati presso quell'istituto. Se allo stesso istituto si riferiscono più titoli, elencali tutti nella stessa lettera.
+- Chiama ogni file con il nome dell'istituto.
+
+Regole importanti:
+- Riporta nomi, cognomi, codice fiscale, date, luoghi, indirizzi e recapiti ESATTAMENTE come scritti nella domanda (stessa grafia, stesso formato delle date gg/mm/aaaa): non correggerli, non abbreviarli, non tradurli.
+- Non inventare dati che non sono nella domanda: se un'informazione richiesta dal template manca, lascia il segnaposto «[DA COMPLETARE]».
+- Non aggiungere indirizzi e-mail degli istituti se non sono presenti nella domanda.
+- Alla fine elenca in una tabella: istituto, titoli da verificare, nome del file generato.`;
+}
+
+$("btnSave").onclick=async()=>{
+  if(!cur) return;
+  const c=currentCase(), stats={};
+  const text=applyFinder(cur.text,makeFinder(c,"anon",stats));
+  const p=mainPerson();
+  const rec={id:uid(),created:new Date().toISOString(),file:cur.file,title:p?p.original:cur.file,
+    entities:JSON.parse(JSON.stringify(cur.entities.map(({id,type,original,synthetic,on,units,prov,sprov})=>({id,type,original,synthetic,on,units,prov,sprov})))),
+    insts:JSON.parse(JSON.stringify(cur.insts)),instAnon:cur.instAnon,dateOn:cur.dateOn,shift:cur.shift,dateMap:c.dateMap};
+  vault.cases.unshift(rec); await saveVault();
+  cur.savedId=rec.id;
+  const base=safeName((p?p.synthetic:"domanda")+"_ANONIMIZZATA");
+  download(makePdf(text,"Domanda di candidatura (anonimizzata)"),base+".pdf");
+  msg("saveMsg","ok","Pratica «"+escH(rec.title)+"» salvata nell'archivio. Scaricato <b>"+escH(base)+".pdf</b>. Ora caricalo nell'AI insieme al template e alle istruzioni qui sotto.");
+};
+async function ensureSaved(){if(!cur.savedId){msg("saveMsg","warn","Prima salva la pratica (pulsante blu), altrimenti non potrai ripristinare i documenti.");return false;}return true;}
+$("btnDocx").onclick=async()=>{if(!await ensureSaved())return;const p=mainPerson();download(await makeDocx(anonText,"Domanda di candidatura (anonimizzata)"),safeName((p?p.synthetic:"domanda")+"_ANONIMIZZATA")+".docx");};
+$("btnTxt").onclick=async()=>{if(!await ensureSaved())return;const p=mainPerson();download(new Blob([anonText],{type:"text/plain;charset=utf-8"}),safeName((p?p.synthetic:"domanda")+"_ANONIMIZZATA")+".txt");};
+$("btnCopy").onclick=async e=>{if(!await ensureSaved())return;copyText(anonText,e.target);};
+$("btnPromptCopy").onclick=e=>copyText($("llmPrompt").textContent,e.target);
+
+/* ============================== 2. RIPRISTINA ============================== */
+let deIn=[], deOut=[];
+setupDrop("dropDe","fDe",files=>{for(const f of files){if(["docx","txt","md"].includes(extOf(f.name))) deIn.push(f);} renderDeFiles(); autoPickCase();});
+function renderDeFiles(){$("deFiles").innerHTML=deIn.map((f,i)=>`<li><span>📄 ${escH(f.name)}</span><button class="sec mini" data-i="${i}">✕</button></li>`).join("");}
+$("deFiles").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){deIn.splice(+i,1);renderDeFiles();autoPickCase();}};
+$("btnDeClear").onclick=()=>{deIn=[];renderDeFiles();$("deRes").classList.add("hidden");};
+function renderCaseSel(sel){
+  if(!vault) return;
+  $("caseSel").innerHTML=vault.cases.map(c=>`<option value="${c.id}">${escH(new Date(c.created).toLocaleString("it"))} — ${escH(c.title)} (${escH(c.file)})</option>`).join("")||'<option value="">Nessuna pratica salvata</option>';
+  if(sel) $("caseSel").value=sel;
+}
+async function allInputText(){
+  let t=$("taDe").value;
+  for(const f of deIn) t+="\n"+(extOf(f.name)==="docx"?await docxText(f):await f.text());
+  return t;
+}
+function scoreCase(c,text){
+  let n=0;
+  for(const e of c.entities){if(!e.on)continue;const vals=e.units?e.units.map(u=>u[1]):[e.synthetic];for(const v of vals){const re=pairRegex(v,e.type);re.lastIndex=0;n+=(text.match(re)||[]).length*(e.type==="persona"?1:3);}}
+  return n;
+}
+async function autoPickCase(){
+  renderCaseSel(); if(!vault.cases.length) return;
+  const t=await allInputText(); if(!t.trim()) return;
+  let best=null,bs=-1; for(const c of vault.cases){const s=scoreCase(c,t);if(s>bs){bs=s;best=c;}}
+  if(best&&bs>0) renderCaseSel(best.id);
+}
+$("taDe").addEventListener("change",autoPickCase);
+$("btnDe").onclick=async()=>{
+  const c=vault.cases.find(x=>x.id===$("caseSel").value);
+  if(!c){msg("deMsg","err","Nessuna pratica selezionata.");return;}
+  if(!deIn.length&&!$("taDe").value.trim()){msg("deMsg","err","Carica almeno un documento o incolla un testo.");return;}
+  $("btnDe").disabled=true; msg("deMsg","info","Elaborazione…");
+  try{
+    const stats={}; const find=makeFinder(c,"deanon",stats); deOut=[]; let prev="";
+    for(const f of deIn){
+      const ext=extOf(f.name);
+      if(ext==="docx"){
+        const zip=await JSZip.loadAsync(f); const pv=await processDocx(zip,find);
+        deOut.push({name:f.name.replace(/(_ANONIMIZZAT[AO])?\.docx$/i,"")+"_DEFINITIVO.docx",blob:await zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),text:pv});
+      }else{
+        const t=applyFinder(await f.text(),find);
+        deOut.push({name:f.name.replace(/\.[^.]+$/,"")+"_DEFINITIVO."+ext,blob:new Blob([t],{type:"text/plain;charset=utf-8"}),text:t});
+      }
+    }
+    if($("taDe").value.trim()){const t=applyFinder($("taDe").value,find);deOut.push({name:"testo_DEFINITIVO.txt",blob:new Blob([t],{type:"text/plain;charset=utf-8"}),text:t});}
+    const lbl={persona:"nomi",luogo:"luoghi",indirizzo:"indirizzi",cap:"CAP",cf:"cod. fiscali",email:"e-mail",telefono:"telefoni",iban:"IBAN",documento:"documenti",istituto:"istituti",altro:"altri dati",data:"date"};
+    $("deStats").innerHTML=Object.entries(stats).map(([k,v])=>`<div class="stat"><b>${v}</b>${lbl[k]||k}</div>`).join("")||'<div class="stat">Nessuna sostituzione</div>';
+    // residui sintetici
+    const left=new Set();
+    for(const o of deOut){
+      for(const e of c.entities){ if(!e.on) continue; const vals=e.units?e.units.map(u=>u[1]):[e.synthetic];
+        for(const v of vals){const re=pairRegex(v,e.type);re.lastIndex=0;if(re.test(o.text)) left.add(v);} }
+      for(const re of [RE_EMAIL]){re.lastIndex=0;for(const m of o.text.matchAll(re)) if(/esempio\.it$/i.test(m[0])) left.add(m[0]);}
+    }
+    let w="";
+    if(left.size) w+=`<div class="msg warn">⚠️ Dati sintetici ancora presenti (forse scritti diversamente dall'AI): ${[...left].map(v=>`<span class="chip">${escH(v)}</span>`).join(" ")}. Correggili a mano nei documenti.</div>`;
+    if(!Object.keys(stats).length) w+=`<div class="msg warn">Nessun dato sintetico riconosciuto: hai scelto la pratica giusta?</div>`;
+    if(!w) w='<div class="msg ok">✓ Tutti i dati sintetici riconosciuti sono stati ripristinati. Rileggi comunque i documenti prima di inviarli.</div>';
+    $("deWarn").innerHTML=w;
+    $("deOutList").innerHTML=deOut.map((o,i)=>`<li><span>✅ ${escH(o.name)}</span><button class="sec mini" data-prev="${i}">Anteprima</button><button class="mini" data-dl="${i}">Scarica</button></li>`).join("");
+    $("dePrev").textContent=deOut[0]?deOut[0].text:"";
+    $("deRes").classList.remove("hidden"); msg("deMsg","","");
+  }catch(e){console.error(e);msg("deMsg","err","Errore: "+escH(e.message||e));}
+  finally{$("btnDe").disabled=false;}
+};
+$("deOutList").onclick=e=>{const d=e.target.dataset;if(d.dl!==undefined)download(deOut[+d.dl].blob,deOut[+d.dl].name);if(d.prev!==undefined)$("dePrev").textContent=deOut[+d.prev].text;};
+$("btnDeZip").onclick=async()=>{const z=new JSZip();for(const o of deOut)z.file(o.name,o.blob);download(await z.generateAsync({type:"blob"}),"documenti_definitivi.zip");};
+
+/* ============================== PRATICHE ============================== */
+function renderCases(){
+  if(!vault) return;
+  $("caseCount").textContent="("+vault.cases.length+")";
+  $("caseBody").innerHTML=vault.cases.map(c=>`<tr><td>${escH(new Date(c.created).toLocaleString("it"))}</td><td>${escH(c.title)}</td><td class="muted">${escH(c.file)}</td><td>${c.entities.length}</td>
+    <td style="white-space:nowrap"><button class="sec mini" data-view="${c.id}">Dettagli</button> <button class="sec mini" data-del="${c.id}">✕</button></td></tr>`).join("")||'<tr><td colspan="5" class="muted">Nessuna pratica</td></tr>';
+}
+$("caseBody").onclick=async e=>{
+  const d=e.target.dataset;
+  if(d.del){if(!confirm("Eliminare la pratica? I documenti già generati per essa non potranno più essere ripristinati."))return;vault.cases=vault.cases.filter(c=>c.id!==d.del);await saveVault();renderCases();$("caseDetail").innerHTML="";}
+  if(d.view){const c=vault.cases.find(x=>x.id===d.view);
+    const rows=c.entities.map(e=>`<tr><td><span class="ty ${e.type}">${TYPE_LBL[e.type]}</span></td><td>${escH(e.original)}</td><td class="mono">${escH(e.synthetic)}</td><td>${e.on?"sì":"no"}</td></tr>`).join("");
+    const dm=Object.entries(c.dateMap||{}).slice(0,50).map(([s,o])=>`${fmtDay(+o)} → ${fmtDay(+s)}`).join(" · ");
+    $("caseDetail").innerHTML=`<h3>${escH(c.title)}</h3><table class="t"><thead><tr><th>Tipo</th><th>Originale</th><th>Sintetico</th><th>Attivo</th></tr></thead><tbody>${rows}</tbody></table><p class="muted">Date (scarto ${c.shift} giorni): ${escH(dm)}</p>`;}
+};
+$("btnExport").onclick=async()=>{const rec=await encryptVault(vault);download(new Blob([JSON.stringify({app:"anonimizzatore-domande",v:1,id:VID,exported:new Date().toISOString(),...rec})],{type:"application/json"}),"archivio-domande-"+new Date().toISOString().slice(0,10)+".json");};
+$("btnImport").onclick=()=>$("fImport").click();
+$("fImport").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=="anonimizzatore-domande")throw new Error("file non riconosciuto");if(j.id!==VID)throw new Error("il backup è stato creato con una password diversa");
+    const v=await decryptVault(j);let n=0;for(const c of v.cases||[])if(!vault.cases.some(x=>x.id===c.id)){vault.cases.push(c);n++;}
+    vault.cases.sort((a,b)=>b.created.localeCompare(a.created));await saveVault();renderCases();msg("caseMsg","ok","Unite "+n+" pratiche.");
+  }catch(err){msg("caseMsg","err","Importazione non riuscita: "+escH(err.message));}
+};
+$("btnWipe").onclick=()=>{if(!confirm("Eliminare definitivamente l'archivio da questo browser? Senza backup i documenti non potranno più essere ripristinati."))return;if(prompt("Per confermare scrivi ELIMINA")!=="ELIMINA")return;localStorage.removeItem(LS_PREFIX+VID);lock();msg("loginMsg","ok","Archivio eliminato.");};
+updateHeader(); $("pw").focus();
+</script>
+</body>
+</html>
