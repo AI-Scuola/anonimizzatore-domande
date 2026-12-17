@@ -3,190 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob: data:; form-action 'none'">
-<title>Anonimizzatore Domande Docenti</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src blob: data:; form-action 'none'">
+<title>Anonimizzatore Domande</title>
+<link rel="stylesheet" href="stile.css">
 <style>
-  :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--mute:#5b6577;--line:#dde2ea;--pri:#2457c5;--pri2:#1b438f;--ok:#1e7d4f;--warn:#a45a00;--err:#b42318;--soft:#eef3fc}
-  *{box-sizing:border-box}
-  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:#1d2b4a;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px}
-  header h1{font-size:18px;margin:0;font-weight:600}
-  header .sp{flex:1} header .st{font-size:13px;opacity:.85}
-  main{max-width:1100px;margin:24px auto;padding:0 16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:18px}
-  .card h2{font-size:17px;margin:0 0 12px} .card h3{font-size:15px;margin:16px 0 8px}
-  label{display:block;font-weight:600;margin:10px 0 4px}
-  input[type=password],input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
-  textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
-  button{font:inherit;border:0;border-radius:7px;padding:9px 16px;background:var(--pri);color:#fff;cursor:pointer;font-weight:600}
-  button:hover{background:var(--pri2)} button.sec{background:#e7ebf2;color:var(--ink)} button.sec:hover{background:#d8deea}
-  button.danger{background:#fbe9e7;color:var(--err)} button.mini{padding:3px 9px;font-size:13px} button:disabled{opacity:.5;cursor:default}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .tabs{display:flex;gap:4px;margin-bottom:-1px}
-  .tab{background:transparent;color:var(--mute);border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:9px 16px}
-  .tab:hover{background:#e7ebf2} .tab.on{background:var(--card);color:var(--ink);border-color:var(--line)}
-  .tabwrap{border-top:1px solid var(--line);padding-top:18px}
-  .drop{border:2px dashed #b8c3d6;border-radius:10px;padding:22px;text-align:center;color:var(--mute);background:#fafbfd;cursor:pointer}
-  .drop.over{border-color:var(--pri);background:var(--soft)} .drop b{color:var(--ink)}
-  .msg{padding:10px 12px;border-radius:7px;margin:10px 0;font-size:14px}
-  .msg.ok{background:#e6f4ec;color:var(--ok)} .msg.warn{background:#fff4e2;color:var(--warn)} .msg.err{background:#fdecea;color:var(--err)} .msg.info{background:var(--soft);color:#24406f}
-  pre.prev{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;max-height:380px;overflow:auto;white-space:pre-wrap;font-size:12.5px;margin:0}
-  table.t{border-collapse:collapse;width:100%;font-size:14px}
-  table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:middle}
-  table.t th{color:var(--mute);font-weight:600;position:sticky;top:0;background:#fff}
-  table.t td input[type=text]{padding:4px 7px}
-  .mono{font-family:ui-monospace,Consolas,monospace} .muted{color:var(--mute);font-size:13px}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0} .stat{background:var(--soft);border-radius:8px;padding:6px 12px;font-size:13px} .stat b{font-size:16px;margin-right:4px}
+  /* Solo ciò che è specifico di questo software: colori, caratteri e componenti stanno in stile.css */
   .hidden{display:none!important}
-  .prog{margin:12px 0;padding:12px 14px;border-radius:8px;background:var(--soft)}
-  .prog-head{display:flex;gap:10px;align-items:center;font-size:14px;color:#24406f;margin-bottom:8px}
-  .prog-head span:nth-child(2){flex:1}
-  .bar{height:8px;background:#d6e0f3;border-radius:6px;overflow:hidden}
-  .bar>div{height:100%;width:0;background:var(--pri);border-radius:6px;transition:width .25s}
-  .spin{width:16px;height:16px;border:3px solid #b9c8e8;border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;flex:none}
-  @keyframes sp{to{transform:rotate(360deg)}} .login{max-width:440px;margin:60px auto}
-  .chip{display:inline-block;background:#e7ebf2;border-radius:20px;padding:1px 9px;font-size:12px;margin:1px}
-  .ty{display:inline-block;border-radius:5px;padding:0 7px;font-size:12px;font-weight:600;background:#e7ebf2;white-space:nowrap}
-  .ty.persona{background:#e3ecff;color:#1b438f}.ty.luogo,.ty.indirizzo,.ty.cap{background:#e6f4ec;color:#1e7d4f}.ty.data{background:#fff4e2;color:#8a4b00}.ty.istituto{background:#f1e8ff;color:#5b2aa5}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:800px){.grid2{grid-template-columns:1fr}}
-  .scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:8px}
-  ul.files{list-style:none;padding:0;margin:8px 0} ul.files li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)} ul.files li span{flex:1}
+  main{padding-block:1.5rem 3rem}
+  .login{max-width:34rem;margin:2rem auto}
+  .sezione{margin-bottom:2.5rem}
+  .sezione h2{margin-bottom:.75rem} .sezione h3{margin:1.5rem 0 .5rem}
+  .sezione p{max-width:48rem;margin:0 0 1rem}
+  .nota{font-size:.9375rem;font-weight:400;font-family:var(--corpo)}
+  .mono,code{font-family:var(--codice)}
+  .nr-campo{margin-block:1rem}
+  textarea{min-height:6rem;resize:vertical;font-family:var(--codice)}
+  .row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+  .row>.nr-campo{margin:0}
+  .spazio{flex:1}
+  .nr-messaggio{margin-block:.75rem;overflow-wrap:anywhere} .nr-messaggio b{font-weight:700}
+  .spunta{display:flex;gap:.625rem;align-items:center;min-height:2.75rem;cursor:pointer}
+  input[type=checkbox]{flex:none;display:block;width:1.25rem;height:1.25rem;margin:0}
+  .icona{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  .mini{min-width:2.75rem;padding-inline:.625rem;flex:none}
+  .tabs{display:flex;gap:.25rem;margin-bottom:1.75rem;border-bottom:1px solid var(--filo)}
+  .tab{min-height:2.75rem;padding:.5rem 1rem;border:0;border-bottom:3px solid transparent;background:none;color:var(--tenue);font-weight:600;cursor:pointer}
+  .tab:hover{background:var(--velo)}
+  .tab[aria-current]{border-color:var(--petrolio);color:var(--petrolio)}
+  .drop{padding:1.75rem 1rem;border:2px dashed var(--bordo-campo);border-radius:var(--raggio);color:var(--tenue);text-align:center;cursor:pointer}
+  .drop:hover,.drop.over{border-color:var(--petrolio);background:var(--velo)} .drop b{color:var(--petrolio)}
+  .prev{margin:0 0 .75rem;padding:1rem;border-radius:var(--raggio);background:var(--velo);font:.9375rem/1.5 var(--codice);max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  .stats{display:flex;gap:.25rem 1.5rem;flex-wrap:wrap;margin-block:.5rem} .stat b{margin-right:.375rem;color:var(--petrolio);font-size:1.375rem;font-variant-numeric:tabular-nums}
+  .chip{display:inline-block;padding:0 .5rem;border-radius:var(--raggio);background:var(--velo);color:var(--testo)}
+  .nr-messaggio .chip{background:var(--fondo)}
+  .scroll{max-height:28rem;margin-bottom:.75rem;overflow:auto} .scroll thead th{position:sticky;top:0;z-index:1;background:var(--fondo)}
+  .nr-tabella td{vertical-align:middle;overflow-wrap:anywhere}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 2rem}
+  .grid2 :is(textarea,.prev){min-height:22rem}
+  .prog{margin-block:1rem} .prog-head{display:flex;gap:.75rem;justify-content:space-between;margin-bottom:.5rem;overflow-wrap:anywhere}
+  .bar{height:.5rem;border-radius:var(--raggio);background:var(--filo);overflow:hidden} .bar>div{height:100%;width:0;background:var(--petrolio);transition:width .25s}
+  .sintetico{display:flex;gap:.5rem} .sintetico .nr-campo{flex:1;margin:0}
+  .files{list-style:none;margin:.75rem 0;padding:0} .files li{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding-block:.5rem;border-bottom:1px solid var(--filo)} .files li span{flex:1 1 12rem;overflow-wrap:anywhere}
+  @media(max-width:40rem){
+    .nr-barra>.nr-largo{flex-wrap:wrap} .nr-barra .nr-nome{flex:1;min-width:9rem;margin:0}
+    .nr-barra .nr-fine{width:100%;margin:0;justify-content:space-between}
+    .tabs{display:grid;grid-template-columns:1fr 1fr} .tab{padding-inline:.5rem}
+    main .row>.nr-bottone:not(.mini){width:100%} .spazio{display:none}
+    .nr-tabella :is(th,td){padding-inline:.375rem}
+    .dettaglio td:first-child{overflow-wrap:normal}
+    .pratiche thead{display:none} .pratiche tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding-block:.5rem;border-bottom:1px solid var(--filo)}
+    .pratiche td{grid-column:1;padding-block:0;border:0} .pratiche td:nth-child(4){display:none} .pratiche td:nth-child(5){grid-area:1/2/span 3} .pratiche [colspan="5"]{grid-column:1/-1}
+    .voci thead{display:none} .voci tr{display:grid;grid-template-columns:2rem 1fr auto;align-items:center;padding-block:.5rem;border-bottom:1px solid var(--filo)}
+    .voci td{padding-block:.25rem;border:0} .voci td:is(:nth-child(3),:nth-child(4),[colspan="5"]){grid-column:1/-1} .voci td:nth-child(5){grid-area:1/3}
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>🔒 Anonimizzatore Domande Docenti</h1><div class="sp"></div>
-  <div class="st" id="hdrStatus">Bloccato</div><button class="sec hidden" id="btnLock">Esci</button>
-</header>
-<main>
+<header class="nr-barra"><div class="nr-largo">
+  <img src="logo/logo.png" alt="Liceo Norberto Rosa">
+  <span class="nr-filo"></span>
+  <span class="nr-disco" style="--colore:var(--amministrativi)" role="img" aria-label="Amministrativi" title="Amministrativi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>
+  <h1 class="nr-nome">Anonimizzatore Domande</h1>
+  <div class="nr-fine row"><span class="nr-tenue nota" id="hdrStatus">Bloccato</span><button class="nr-bottone hidden" id="btnLock">Esci</button></div>
+</div></header>
+<main class="nr-largo">
 <section id="vLogin" class="login">
-  <div class="card">
+  <div class="sezione">
     <h2>Accesso</h2>
-    <p class="muted">La password cifra l'archivio delle pratiche (le corrispondenze tra dati veri e dati sintetici). Non viene salvata: se la perdi, i documenti non potranno più essere ripristinati.</p>
-    <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+    <p class="nr-tenue nota">La password cifra l'archivio delle pratiche (le corrispondenze tra dati veri e dati sintetici). Non viene salvata: se la perdi, i documenti non potranno più essere ripristinati.</p>
+    <label class="nr-campo">Password <input type="password" id="pw" autocomplete="current-password"></label>
     <div id="newVaultBox" class="hidden">
-      <div class="msg warn">Nessun archivio associato a questa password su questo computer.<br>Se è il <b>primo accesso</b>, ripeti la password per crearne uno. Altrimenti la password è <b>errata</b>.</div>
-      <label for="pw2">Ripeti password</label><input type="password" id="pw2" autocomplete="new-password">
+      <div class="nr-messaggio attenzione">Nessun archivio associato a questa password su questo computer.<br>Se è il <b>primo accesso</b>, ripeti la password per crearne uno. Altrimenti la password è <b>errata</b>.</div>
+      <label class="nr-campo">Ripeti password <input type="password" id="pw2" autocomplete="new-password"></label>
     </div>
-    <div id="loginMsg"></div>
-    <div class="row" style="margin-top:14px">
-      <button id="btnLogin">Accedi</button><button class="sec hidden" id="btnCreate">Crea nuovo archivio</button>
-      <span style="flex:1"></span><button class="sec" id="btnImportLogin">Importa backup…</button>
+    <div id="loginMsg" role="status"></div>
+    <div class="row">
+      <button class="nr-bottone primario" id="btnLogin">Accedi</button><button class="nr-bottone hidden" id="btnCreate">Crea nuovo archivio</button>
+      <span class="spazio"></span><button class="nr-bottone" id="btnImportLogin">Importa backup…</button>
       <input type="file" id="fImportLogin" accept=".json" class="hidden">
     </div>
   </div>
-  <p class="muted" style="text-align:center">Tutto avviene in locale nel browser: nessun dato viene inviato in rete.</p>
+  <p class="nr-messaggio">Tutto avviene in locale nel browser: nessun dato viene inviato in rete.</p>
 </section>
 
 <section id="vApp" class="hidden">
-  <div class="tabs">
-    <button class="tab on" data-tab="anon">1 · Anonimizza domanda</button>
+  <nav class="tabs" aria-label="Sezioni">
+    <button class="tab" aria-current="page" data-tab="anon">1 · Anonimizza domanda</button>
     <button class="tab" data-tab="deanon">2 · Ripristina documenti</button>
     <button class="tab" data-tab="cases">Pratiche</button>
     <button class="tab" data-tab="help">Guida</button>
-  </div>
-  <div class="tabwrap">
+  </nav>
+  <div>
 
   <!-- ===== 1. ANONIMIZZA ===== -->
   <div id="tab-anon">
-    <div class="card">
+    <div class="sezione">
       <h2>Domanda del docente (PDF)</h2>
-      <div class="drop" id="dropPdf"><b>Trascina qui il PDF della domanda</b> o clicca per sceglierlo<br><span class="muted">accetta anche .docx e .txt</span></div>
+      <div class="drop" role="button" tabindex="0" id="dropPdf"><b>Trascina qui il PDF della domanda</b> o clicca per sceglierlo<br><span class="nr-tenue nota">accetta anche .docx e .txt</span></div>
       <input type="file" id="fPdf" accept=".pdf,.docx,.txt" class="hidden">
-      <div id="pdfProg" class="prog hidden"><div class="prog-head"><span class="spin"></span><span id="pdfProgLbl">Lettura…</span><span id="pdfProgPct" class="muted"></span></div><div class="bar"><div id="pdfProgBar"></div></div></div>
-      <div id="pdfMsg"></div>
+      <div id="pdfProg" class="prog hidden"><div class="prog-head"><span id="pdfProgLbl">Lettura…</span><span id="pdfProgPct" class="nr-tenue nota"></span></div><div class="bar"><div id="pdfProgBar"></div></div></div>
+      <div id="pdfMsg" role="status"></div>
     </div>
 
     <div id="reviewBox" class="hidden">
-      <div class="card">
-        <h2>Dati sensibili trovati <span class="muted" id="entCount"></span></h2>
-        <p class="muted">Controlla l'elenco: togli la spunta a ciò che non va sostituito, correggi il valore sintetico se vuoi, e aggiungi ciò che manca selezionandolo nel testo qui sotto.</p>
-        <div class="scroll"><table class="t"><thead><tr><th style="width:30px"></th><th style="width:90px">Tipo</th><th>Valore originale</th><th>Sostituito con (sintetico)</th><th style="width:40px"></th></tr></thead><tbody id="entBody"></tbody></table></div>
-        <div class="row" style="margin-top:10px">
-          <label style="margin:0;font-weight:400"><input type="checkbox" id="oDates" checked> Sposta tutte le date (stesso scarto per tutto il documento: <b id="shiftLbl"></b>)</label>
+      <div class="sezione">
+        <h2>Dati sensibili trovati <span class="nr-tenue nota" id="entCount"></span></h2>
+        <p class="nr-tenue nota">Controlla l'elenco: togli la spunta a ciò che non va sostituito, correggi il valore sintetico se vuoi, e aggiungi ciò che manca selezionandolo nel testo qui sotto.</p>
+        <div class="scroll"><table class="nr-tabella voci"><thead><tr><th><span class="nota">Usa</span></th><th>Tipo</th><th>Valore originale</th><th>Sostituito con (sintetico)</th><th></th></tr></thead><tbody id="entBody"></tbody></table></div>
+        <div class="row">
+          <label class="spunta"><input type="checkbox" id="oDates" checked> <span>Sposta tutte le date (stesso scarto per tutto il documento: <b id="shiftLbl"></b>)</span></label>
         </div>
-        <h3>Istituti citati <span class="muted">(destinatari delle richieste di verifica)</span></h3>
-        <div id="instList" class="muted"></div>
-        <label style="font-weight:400"><input type="checkbox" id="oInst"> Sostituisci anche i nomi degli istituti con nomi fittizi (es. «Università Alfa»)</label>
+        <h3>Istituti citati <span class="nr-tenue nota">(destinatari delle richieste di verifica)</span></h3>
+        <div id="instList" class="nr-tenue nota"></div>
+        <label class="spunta"><input type="checkbox" id="oInst"> <span>Sostituisci anche i nomi degli istituti con nomi fittizi (es. «Università Alfa»)</span></label>
       </div>
 
       <div class="grid2">
-        <div class="card">
+        <div class="sezione">
           <h2>Testo estratto</h2>
-          <textarea id="srcText" readonly style="min-height:340px"></textarea>
-          <div class="row" style="margin-top:8px">
-            <select id="addType" style="width:auto">
+          <div class="nr-campo"><textarea id="srcText" aria-label="Testo estratto" readonly></textarea></div>
+          <div class="row">
+            <label class="nr-campo"><select id="addType" aria-label="Tipo di dato da aggiungere">
               <option value="persona">Persona</option><option value="luogo">Luogo</option><option value="indirizzo">Indirizzo</option>
               <option value="istituto">Istituto</option><option value="documento">N. documento</option><option value="altro">Altro dato</option>
-            </select>
-            <button class="sec" id="btnAddSel">+ Aggiungi testo selezionato</button>
+            </select></label>
+            <button class="nr-bottone" id="btnAddSel">Aggiungi il testo selezionato</button>
           </div>
         </div>
-        <div class="card">
+        <div class="sezione">
           <h2>Anteprima anonimizzata</h2>
-          <pre class="prev" id="anonPrev" style="min-height:340px"></pre>
-          <div id="anonWarn"></div>
+          <pre tabindex="0" class="prev" id="anonPrev"></pre>
+          <div id="anonWarn" role="status"></div>
         </div>
       </div>
 
-      <div class="card">
+      <div class="sezione">
         <h2>Genera la versione da dare all'AI</h2>
         <div class="row">
-          <button id="btnSave">Salva pratica e scarica PDF anonimizzato</button>
-          <button class="sec" id="btnDocx">Scarica .docx</button>
-          <button class="sec" id="btnTxt">Scarica .txt</button>
-          <button class="sec" id="btnCopy">Copia testo</button>
+          <button class="nr-bottone primario" id="btnSave">Salva pratica e scarica PDF anonimizzato</button>
+          <button class="nr-bottone" id="btnDocx">Scarica .docx</button>
+          <button class="nr-bottone" id="btnTxt">Scarica .txt</button>
+          <button class="nr-bottone" id="btnCopy">Copia testo</button>
         </div>
-        <div id="saveMsg"></div>
-        <h3>Istruzioni consigliate per l'AI <span class="muted">(allega anche il tuo template .docx)</span></h3>
-        <pre class="prev" id="llmPrompt" style="background:#1e293b;max-height:260px"></pre>
-        <button class="sec" id="btnPromptCopy" style="margin-top:8px">Copia istruzioni</button>
+        <div id="saveMsg" role="status"></div>
+        <h3>Istruzioni consigliate per l'AI <span class="nr-tenue nota">(allega anche il tuo template .docx)</span></h3>
+        <pre tabindex="0" class="prev" id="llmPrompt"></pre>
+        <button class="nr-bottone" id="btnPromptCopy">Copia istruzioni</button>
       </div>
     </div>
   </div>
 
   <!-- ===== 2. RIPRISTINA ===== -->
   <div id="tab-deanon" class="hidden">
-    <div class="card">
+    <div class="sezione">
       <h2>Documenti generati dall'AI</h2>
-      <div class="drop" id="dropDe"><b>Trascina qui i .docx generati</b> (anche più di uno) o clicca per sceglierli<br><span class="muted">.docx · .txt · .md</span></div>
+      <div class="drop" role="button" tabindex="0" id="dropDe"><b>Trascina qui i .docx generati</b> (anche più di uno) o clicca per sceglierli<br><span class="nr-tenue nota">.docx · .txt · .md</span></div>
       <input type="file" id="fDe" accept=".docx,.txt,.md" multiple class="hidden">
       <ul class="files" id="deFiles"></ul>
-      <label for="caseSel">Pratica di riferimento</label>
-      <select id="caseSel"></select>
-      <div class="muted">Viene proposta automaticamente la pratica con più corrispondenze nei file caricati.</div>
-      <label for="taDe">…oppure incolla un testo</label>
-      <textarea id="taDe" placeholder="Testo contenente i dati sintetici"></textarea>
-      <div class="row" style="margin-top:10px"><button id="btnDe">Ripristina dati originali</button><button class="sec" id="btnDeClear">Svuota elenco</button></div>
-      <div id="deMsg"></div>
+      <label class="nr-campo">Pratica di riferimento <select id="caseSel"></select></label>
+      <div class="nr-tenue nota">Viene proposta automaticamente la pratica con più corrispondenze nei file caricati.</div>
+      <label class="nr-campo">…oppure incolla un testo <textarea id="taDe" placeholder="Testo contenente i dati sintetici"></textarea></label>
+      <div class="row"><button class="nr-bottone primario" id="btnDe">Ripristina dati originali</button><button class="nr-bottone" id="btnDeClear">Svuota elenco</button></div>
+      <div id="deMsg" role="status"></div>
     </div>
-    <div class="card hidden" id="deRes">
+    <div class="sezione hidden" id="deRes">
       <h2>Documenti ripristinati</h2>
       <div class="stats" id="deStats"></div>
-      <div id="deWarn"></div>
+      <div id="deWarn" role="status"></div>
       <ul class="files" id="deOutList"></ul>
-      <div class="row"><button id="btnDeZip">Scarica tutti (.zip)</button></div>
+      <div class="row"><button class="nr-bottone primario" id="btnDeZip">Scarica tutti (.zip)</button></div>
       <h3>Anteprima</h3>
-      <pre class="prev" id="dePrev"></pre>
+      <pre tabindex="0" class="prev" id="dePrev"></pre>
     </div>
   </div>
 
   <!-- ===== PRATICHE ===== -->
   <div id="tab-cases" class="hidden">
-    <div class="card">
-      <h2>Pratiche salvate <span class="muted" id="caseCount"></span></h2>
-      <p class="muted">Ogni pratica conserva, cifrata, la tabella delle corrispondenze tra dati originali e sintetici. Esporta un backup per non perderle.</p>
-      <div class="row"><button class="sec" id="btnExport">Esporta backup cifrato</button><button class="sec" id="btnImport">Importa / unisci backup</button>
-        <input type="file" id="fImport" accept=".json" class="hidden"><span style="flex:1"></span><button class="danger" id="btnWipe">Elimina archivio da questo browser</button></div>
-      <div id="caseMsg"></div>
-      <table class="t" style="margin-top:12px"><thead><tr><th>Data</th><th>Pratica</th><th>File</th><th>Voci</th><th></th></tr></thead><tbody id="caseBody"></tbody></table>
+    <div class="sezione">
+      <h2>Pratiche salvate <span class="nr-tenue nota" id="caseCount"></span></h2>
+      <p class="nr-tenue nota">Ogni pratica conserva, cifrata, la tabella delle corrispondenze tra dati originali e sintetici. Esporta un backup per non perderle.</p>
+      <div class="row"><button class="nr-bottone" id="btnExport">Esporta backup cifrato</button><button class="nr-bottone" id="btnImport">Importa / unisci backup</button>
+        <input type="file" id="fImport" accept=".json" class="hidden"><span class="spazio"></span><button class="nr-bottone grave" id="btnWipe">Elimina archivio da questo browser</button></div>
+      <div id="caseMsg" role="status"></div>
+      <div class="scroll"><table class="nr-tabella pratiche"><thead><tr><th>Data</th><th>Pratica</th><th>File</th><th>Voci</th><th></th></tr></thead><tbody id="caseBody"></tbody></table></div>
       <div id="caseDetail"></div>
     </div>
   </div>
 
   <!-- ===== GUIDA ===== -->
   <div id="tab-help" class="hidden">
-    <div class="card">
+    <div class="sezione">
       <h2>Come si usa</h2>
       <ol>
         <li><b>Anonimizza domanda</b>: carica il PDF. Il programma estrae il testo (anche i campi compilati dei moduli PDF) e propone i dati da sostituire: nomi di persone, luoghi e date di nascita, indirizzi, CAP, codice fiscale, e-mail/PEC, telefoni, IBAN, numeri di documento, tutte le date.</li>
@@ -701,13 +707,19 @@ function makePdf(text,title){
 }
 
 /* ============================== UI comune ============================== */
-function msg(el,cls,html){$(el).innerHTML=html?`<div class="msg ${cls}">${html}</div>`:"";}
+/* Icone al tratto dell'immagine coordinata (griglia 24 × 24) */
+const icona=d=>`<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICO_TOGLI=icona("M6 6l12 12M18 6 6 18"), ICO_RIGENERA=icona("M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6");
+const ESITO={ok:"riuscito",warn:"attenzione",err:"errore",info:""};
+/* Un solo bottone principale per schermata: passa dall'uno all'altro */
+function principale(id,altro){$(id).classList.add("primario");$(altro).classList.remove("primario");}
+function msg(el,cls,html){$(el).innerHTML=html?`<div class="nr-messaggio ${ESITO[cls]}">${html}</div>`:"";}
 function updateHeader(){
   if(!vault){$("hdrStatus").textContent="Bloccato";$("btnLock").classList.add("hidden");return;}
-  $("hdrStatus").textContent="🔓 Archivio "+VID.slice(0,6)+" · "+vault.cases.length+" pratiche";$("btnLock").classList.remove("hidden");
+  $("hdrStatus").textContent="Archivio "+VID.slice(0,6)+" · "+vault.cases.length+" pratiche";$("btnLock").classList.remove("hidden");
 }
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
-async function copyText(t,btn){try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}const o=btn.textContent;btn.textContent="Copiato ✓";setTimeout(()=>btn.textContent=o,1400);}
+async function copyText(t,btn){try{await navigator.clipboard.writeText(t);}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}const o=btn.textContent;btn.textContent="Copiato";setTimeout(()=>btn.textContent=o,1400);}
 const safeName=s=>s.replace(/[\\\/:*?"<>|]+/g,"_").slice(0,80);
 
 /* ---------- login ---------- */
@@ -719,24 +731,24 @@ async function doLogin(){
   try{
     const k=await deriveKeys(pw); const rec=localStorage.getItem(LS_PREFIX+k.vid);
     if(rec) unlock(k,await decryptVault(JSON.parse(rec),k.aes,k.vid));
-    else{pending={k,pw};$("newVaultBox").classList.remove("hidden");$("btnCreate").classList.remove("hidden");msg("loginMsg","","");$("pw2").focus();}
-  }catch(e){msg("loginMsg","err","Impossibile aprire l'archivio: "+escH(e.message||e));}
+    else{pending={k,pw};$("newVaultBox").classList.remove("hidden");$("btnCreate").classList.remove("hidden");principale("btnCreate","btnLogin");msg("loginMsg","","");$("pw2").focus();}
+  }catch(e){msg("loginMsg","err","L'archivio non si apre ("+escH(e.message||e)+"). Ricarica la pagina e riprova; se succede ancora, importa un backup.");}
   finally{$("btnLogin").disabled=false;}
 }
 async function doCreate(){
   if(!pending||$("pw").value!==pending.pw){msg("loginMsg","err","La password è cambiata: premi di nuovo Accedi.");return;}
-  if($("pw2").value!==pending.pw){msg("loginMsg","err","Le due password non coincidono.");return;}
+  if($("pw2").value!==pending.pw){msg("loginMsg","err","Le due password non coincidono: scrivile di nuovo.");return;}
   if(pending.pw.length<8){msg("loginMsg","err","Usa una password di almeno 8 caratteri.");return;}
   unlock(pending.k,{v:1,created:new Date().toISOString(),cases:[]}); await saveVault();
 }
 function unlock(k,v){
   AESK=k.aes;VID=k.vid;vault=v;pending=null;
-  $("pw").value="";$("pw2").value="";$("newVaultBox").classList.add("hidden");$("btnCreate").classList.add("hidden");msg("loginMsg","","");
+  $("pw").value="";$("pw2").value="";$("newVaultBox").classList.add("hidden");$("btnCreate").classList.add("hidden");principale("btnLogin","btnCreate");msg("loginMsg","","");
   $("vLogin").classList.add("hidden");$("vApp").classList.remove("hidden");updateHeader();renderCases();touch();
 }
 function lock(){
   AESK=null;VID=null;vault=null;cur=null;deIn=[];deOut=[];unitMap.clear();
-  $("reviewBox").classList.add("hidden");$("deRes").classList.add("hidden");$("srcText").value="";$("anonPrev").textContent="";$("dePrev").textContent="";$("taDe").value="";
+  $("reviewBox").classList.add("hidden");$("deRes").classList.add("hidden");principale("btnDe","btnDeZip");$("srcText").value="";$("anonPrev").textContent="";$("dePrev").textContent="";$("taDe").value="";
   msg("pdfMsg","","");renderDeFiles();
   $("vApp").classList.add("hidden");$("vLogin").classList.remove("hidden");updateHeader();$("pw").focus();
 }
@@ -751,16 +763,16 @@ $("fImportLogin").onchange=async e=>{
   try{const j=JSON.parse(await f.text());if(j.app!=="anonimizzatore-domande"||!j.id)throw new Error("file non riconosciuto");
     if(localStorage.getItem(LS_PREFIX+j.id)&&!confirm("Esiste già un archivio per la stessa password. Sostituirlo con il backup?"))return;
     localStorage.setItem(LS_PREFIX+j.id,JSON.stringify({iv:j.iv,ct:j.ct}));msg("loginMsg","ok","Backup importato. Ora accedi con la sua password.");
-  }catch(err){msg("loginMsg","err","Importazione non riuscita: "+escH(err.message));}
+  }catch(err){msg("loginMsg","err","Il backup non è stato importato: "+escH(err.message)+". Scegli un file .json esportato da questo programma con la stessa password.");}
 };
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));
   for(const t of ["anon","deanon","cases","help"]) $("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab);
   if(b.dataset.tab==="cases") renderCases(); if(b.dataset.tab==="deanon") renderCaseSel();
 });
 function setupDrop(dropId,inputId,onFiles){
   const d=$(dropId),inp=$(inputId);
-  d.onclick=()=>inp.click(); inp.onchange=()=>{if(inp.files.length)onFiles([...inp.files]);inp.value="";};
+  d.onclick=()=>inp.click(); d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();inp.click();}}; inp.onchange=()=>{if(inp.files.length)onFiles([...inp.files]);inp.value="";};
   d.ondragover=e=>{e.preventDefault();d.classList.add("over");}; d.ondragleave=()=>d.classList.remove("over");
   d.ondrop=e=>{e.preventDefault();d.classList.remove("over");if(e.dataTransfer.files.length)onFiles([...e.dataTransfer.files]);};
 }
@@ -794,19 +806,19 @@ setupDrop("dropPdf","fPdf",async files=>{
     renderEntities(); refreshPreview();
     $("reviewBox").classList.remove("hidden"); msg("saveMsg","","");
     prog(null); msg("pdfMsg","ok","Letto «"+escH(f.name)+"»: "+pages.length+" pagine, "+text.length.toLocaleString("it")+" caratteri.");
-  }catch(e){console.error(e);prog(null);msg("pdfMsg","err","Errore nella lettura: "+escH(e.message||e));}
+  }catch(e){console.error(e);prog(null);msg("pdfMsg","err","Il file non si legge ("+escH(e.message||e)+"). Controlla che si apra e non sia protetto da password, poi riprova.");}
   finally{busy=false;}
 });
 function renderEntities(){
   const order=["persona","cf","luogo","indirizzo","cap","email","telefono","iban","documento","istituto","altro"];
   const ents=[...cur.entities].sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type));
-  let html=ents.map(e=>`<tr data-id="${e.id}"><td><input type="checkbox" data-act="on" ${e.on?"checked":""}></td><td><span class="ty ${e.type}">${TYPE_LBL[e.type]}</span></td>
-    <td>${escH(e.original)}${e.prov?` <span class="muted">(${escH(e.prov)})</span>`:""}</td>
-    <td><div class="row" style="flex-wrap:nowrap"><input type="text" data-act="syn" value="${escH(e.synthetic)}" ${e.type==="persona"?"title='Per le persone usa ↻ per generare un nuovo nome'":""}><button class="sec mini" data-act="regen" title="Genera un altro valore">↻</button></div></td>
-    <td><button class="sec mini" data-act="del" title="Rimuovi">✕</button></td></tr>`).join("");
+  let html=ents.map(e=>`<tr data-id="${e.id}"><td><input type="checkbox" data-act="on" aria-label="Sostituisci ${escH(e.original)}" ${e.on?"checked":""}></td><td>${TYPE_LBL[e.type]}</td>
+    <td>${escH(e.original)}${e.prov?` <span class="nr-tenue nota">(${escH(e.prov)})</span>`:""}</td>
+    <td><div class="sintetico"><div class="nr-campo"><input type="text" data-act="syn" aria-label="Valore sintetico di ${escH(e.original)}" value="${escH(e.synthetic)}" ${e.type==="persona"?"title='Per un nuovo nome usa il bottone a fianco'":""}></div><button class="nr-bottone mini" data-act="regen" title="Genera un altro valore" aria-label="Genera un altro valore">${ICO_RIGENERA}</button></div></td>
+    <td><button class="nr-bottone mini" data-act="del" title="Togli dall'elenco" aria-label="Togli dall'elenco">${ICO_TOGLI}</button></td></tr>`).join("");
   const ds=Object.keys(cur.dates).map(Number).sort((a,b)=>a-b);
-  if(ds.length) html+=`<tr><td><input type="checkbox" disabled ${$("oDates").checked?"checked":""}></td><td><span class="ty data">Date</span></td><td colspan="3" class="muted">${ds.length} date trovate, es. ${ds.slice(0,4).map(n=>escH(fmtDay(n))+" → "+escH(fmtDay(n+cur.shift))).join(" · ")}${ds.length>4?" …":""}</td></tr>`;
-  $("entBody").innerHTML=html||'<tr><td colspan="5" class="muted">Nessun dato trovato automaticamente: aggiungilo selezionandolo nel testo.</td></tr>';
+  if(ds.length) html+=`<tr><td><input type="checkbox" disabled ${$("oDates").checked?"checked":""}></td><td>Date</td><td colspan="3" class="nr-tenue nota">${ds.length} date trovate, es. ${ds.slice(0,4).map(n=>escH(fmtDay(n))+" → "+escH(fmtDay(n+cur.shift))).join(" · ")}${ds.length>4?" …":""}</td></tr>`;
+  $("entBody").innerHTML=html||'<tr><td colspan="5" class="nr-tenue nota">Nessun dato trovato automaticamente: aggiungilo selezionandolo nel testo.</td></tr>';
   $("entCount").textContent="("+cur.entities.length+" voci, "+ds.length+" date)";
   $("instList").innerHTML=cur.insts.length?cur.insts.map(i=>`<span class="chip">${escH(i.original)}</span>`).join(" "):"Nessun istituto riconosciuto automaticamente (puoi aggiungerli selezionandoli nel testo, tipo «Istituto»).";
 }
@@ -863,7 +875,7 @@ function refreshPreview(){
     for(const v of vals){const re=pairRegex(v,e.type);re.lastIndex=0;if(re.test(chk)) left.push(v);}
   }
   for(const re of [RE_CF,RE_EMAIL,RE_IBAN]){re.lastIndex=0;for(const m of anonText.matchAll(re)) if(!cur.entities.some(e=>e.on&&e.synthetic.toLowerCase()===m[0].toLowerCase())) left.push(m[0]);}
-  $("anonWarn").innerHTML=left.length?`<div class="msg warn">⚠️ Ancora presenti nel testo: ${[...new Set(left)].map(v=>`<span class="chip">${escH(v)}</span>`).join(" ")}<br><span class="muted">Di solito sono occorrenze in minuscolo o spezzate: verifica e, se serve, aggiungile.</span></div>`:'<div class="msg ok">✓ Nessun dato originale riconosciuto rimasto nel testo.</div>';
+  $("anonWarn").innerHTML=left.length?`<div class="nr-messaggio attenzione">Ancora presenti nel testo: ${[...new Set(left)].map(v=>`<span class="chip">${escH(v)}</span>`).join(" ")}<br><span class="nr-tenue nota">Di solito sono occorrenze in minuscolo o spezzate: verifica e, se serve, aggiungile.</span></div>`:'<div class="nr-messaggio riuscito">Nessun dato originale riconosciuto rimasto nel testo.</div>';
   $("llmPrompt").textContent=llmPrompt();
 }
 function llmPrompt(){
@@ -898,7 +910,7 @@ $("btnSave").onclick=async()=>{
   download(makePdf(text,"Domanda di candidatura (anonimizzata)"),base+".pdf");
   msg("saveMsg","ok","Pratica «"+escH(rec.title)+"» salvata nell'archivio. Scaricato <b>"+escH(base)+".pdf</b>. Ora caricalo nell'AI insieme al template e alle istruzioni qui sotto.");
 };
-async function ensureSaved(){if(!cur.savedId){msg("saveMsg","warn","Prima salva la pratica (pulsante blu), altrimenti non potrai ripristinare i documenti.");return false;}return true;}
+async function ensureSaved(){if(!cur.savedId){msg("saveMsg","warn","Prima premi «Salva pratica e scarica PDF anonimizzato», altrimenti non potrai ripristinare i documenti.");return false;}return true;}
 $("btnDocx").onclick=async()=>{if(!await ensureSaved())return;const p=mainPerson();download(await makeDocx(anonText,"Domanda di candidatura (anonimizzata)"),safeName((p?p.synthetic:"domanda")+"_ANONIMIZZATA")+".docx");};
 $("btnTxt").onclick=async()=>{if(!await ensureSaved())return;const p=mainPerson();download(new Blob([anonText],{type:"text/plain;charset=utf-8"}),safeName((p?p.synthetic:"domanda")+"_ANONIMIZZATA")+".txt");};
 $("btnCopy").onclick=async e=>{if(!await ensureSaved())return;copyText(anonText,e.target);};
@@ -906,10 +918,10 @@ $("btnPromptCopy").onclick=e=>copyText($("llmPrompt").textContent,e.target);
 
 /* ============================== 2. RIPRISTINA ============================== */
 let deIn=[], deOut=[];
-setupDrop("dropDe","fDe",files=>{for(const f of files){if(["docx","txt","md"].includes(extOf(f.name))) deIn.push(f);} renderDeFiles(); autoPickCase();});
-function renderDeFiles(){$("deFiles").innerHTML=deIn.map((f,i)=>`<li><span>📄 ${escH(f.name)}</span><button class="sec mini" data-i="${i}">✕</button></li>`).join("");}
+setupDrop("dropDe","fDe",files=>{for(const f of files){if(["docx","txt","md"].includes(extOf(f.name))) deIn.push(f);} renderDeFiles(); autoPickCase(); principale("btnDe","btnDeZip");});
+function renderDeFiles(){$("deFiles").innerHTML=deIn.map((f,i)=>`<li><span>${escH(f.name)}</span><button class="nr-bottone mini" data-i="${i}" title="Togli il file" aria-label="Togli il file">${ICO_TOGLI}</button></li>`).join("");}
 $("deFiles").onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){deIn.splice(+i,1);renderDeFiles();autoPickCase();}};
-$("btnDeClear").onclick=()=>{deIn=[];renderDeFiles();$("deRes").classList.add("hidden");};
+$("btnDeClear").onclick=()=>{deIn=[];renderDeFiles();$("deRes").classList.add("hidden");principale("btnDe","btnDeZip");};
 function renderCaseSel(sel){
   if(!vault) return;
   $("caseSel").innerHTML=vault.cases.map(c=>`<option value="${c.id}">${escH(new Date(c.created).toLocaleString("it"))} — ${escH(c.title)} (${escH(c.file)})</option>`).join("")||'<option value="">Nessuna pratica salvata</option>';
@@ -960,14 +972,14 @@ $("btnDe").onclick=async()=>{
       for(const re of [RE_EMAIL]){re.lastIndex=0;for(const m of o.text.matchAll(re)) if(/esempio\.it$/i.test(m[0])) left.add(m[0]);}
     }
     let w="";
-    if(left.size) w+=`<div class="msg warn">⚠️ Dati sintetici ancora presenti (forse scritti diversamente dall'AI): ${[...left].map(v=>`<span class="chip">${escH(v)}</span>`).join(" ")}. Correggili a mano nei documenti.</div>`;
-    if(!Object.keys(stats).length) w+=`<div class="msg warn">Nessun dato sintetico riconosciuto: hai scelto la pratica giusta?</div>`;
-    if(!w) w='<div class="msg ok">✓ Tutti i dati sintetici riconosciuti sono stati ripristinati. Rileggi comunque i documenti prima di inviarli.</div>';
+    if(left.size) w+=`<div class="nr-messaggio attenzione">Dati sintetici ancora presenti (forse scritti diversamente dall'AI): ${[...left].map(v=>`<span class="chip">${escH(v)}</span>`).join(" ")}. Correggili a mano nei documenti.</div>`;
+    if(!Object.keys(stats).length) w+=`<div class="nr-messaggio attenzione">Nessun dato sintetico riconosciuto: hai scelto la pratica giusta?</div>`;
+    if(!w) w='<div class="nr-messaggio riuscito">Tutti i dati sintetici riconosciuti sono stati ripristinati. Rileggi comunque i documenti prima di inviarli.</div>';
     $("deWarn").innerHTML=w;
-    $("deOutList").innerHTML=deOut.map((o,i)=>`<li><span>✅ ${escH(o.name)}</span><button class="sec mini" data-prev="${i}">Anteprima</button><button class="mini" data-dl="${i}">Scarica</button></li>`).join("");
+    $("deOutList").innerHTML=deOut.map((o,i)=>`<li><span>${escH(o.name)}</span><button class="nr-bottone mini" data-prev="${i}">Anteprima</button><button class="nr-bottone mini" data-dl="${i}">Scarica</button></li>`).join("");
     $("dePrev").textContent=deOut[0]?deOut[0].text:"";
-    $("deRes").classList.remove("hidden"); msg("deMsg","","");
-  }catch(e){console.error(e);msg("deMsg","err","Errore: "+escH(e.message||e));}
+    $("deRes").classList.remove("hidden");principale("btnDeZip","btnDe"); msg("deMsg","","");
+  }catch(e){console.error(e);msg("deMsg","err","Il documento non è stato elaborato ("+escH(e.message||e)+"). Controlla che il file si apra e non sia protetto da password, poi riprova.");}
   finally{$("btnDe").disabled=false;}
 };
 $("deOutList").onclick=e=>{const d=e.target.dataset;if(d.dl!==undefined)download(deOut[+d.dl].blob,deOut[+d.dl].name);if(d.prev!==undefined)$("dePrev").textContent=deOut[+d.prev].text;};
@@ -977,16 +989,16 @@ $("btnDeZip").onclick=async()=>{const z=new JSZip();for(const o of deOut)z.file(
 function renderCases(){
   if(!vault) return;
   $("caseCount").textContent="("+vault.cases.length+")";
-  $("caseBody").innerHTML=vault.cases.map(c=>`<tr><td>${escH(new Date(c.created).toLocaleString("it"))}</td><td>${escH(c.title)}</td><td class="muted">${escH(c.file)}</td><td>${c.entities.length}</td>
-    <td style="white-space:nowrap"><button class="sec mini" data-view="${c.id}">Dettagli</button> <button class="sec mini" data-del="${c.id}">✕</button></td></tr>`).join("")||'<tr><td colspan="5" class="muted">Nessuna pratica</td></tr>';
+  $("caseBody").innerHTML=vault.cases.map(c=>`<tr><td>${escH(new Date(c.created).toLocaleString("it"))}</td><td>${escH(c.title)}</td><td class="nr-tenue nota">${escH(c.file)}</td><td>${c.entities.length}</td>
+    <td><div class="row"><button class="nr-bottone mini" data-view="${c.id}">Dettagli</button> <button class="nr-bottone mini" data-del="${c.id}" title="Elimina la pratica" aria-label="Elimina la pratica">${ICO_TOGLI}</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="nr-tenue nota">Nessuna pratica</td></tr>';
 }
 $("caseBody").onclick=async e=>{
   const d=e.target.dataset;
   if(d.del){if(!confirm("Eliminare la pratica? I documenti già generati per essa non potranno più essere ripristinati."))return;vault.cases=vault.cases.filter(c=>c.id!==d.del);await saveVault();renderCases();$("caseDetail").innerHTML="";}
   if(d.view){const c=vault.cases.find(x=>x.id===d.view);
-    const rows=c.entities.map(e=>`<tr><td><span class="ty ${e.type}">${TYPE_LBL[e.type]}</span></td><td>${escH(e.original)}</td><td class="mono">${escH(e.synthetic)}</td><td>${e.on?"sì":"no"}</td></tr>`).join("");
+    const rows=c.entities.map(e=>`<tr><td>${TYPE_LBL[e.type]}</td><td>${escH(e.original)}</td><td class="mono">${escH(e.synthetic)}</td><td>${e.on?"sì":"no"}</td></tr>`).join("");
     const dm=Object.entries(c.dateMap||{}).slice(0,50).map(([s,o])=>`${fmtDay(+o)} → ${fmtDay(+s)}`).join(" · ");
-    $("caseDetail").innerHTML=`<h3>${escH(c.title)}</h3><table class="t"><thead><tr><th>Tipo</th><th>Originale</th><th>Sintetico</th><th>Attivo</th></tr></thead><tbody>${rows}</tbody></table><p class="muted">Date (scarto ${c.shift} giorni): ${escH(dm)}</p>`;}
+    $("caseDetail").innerHTML=`<h3>${escH(c.title)}</h3><div class="scroll"><table class="nr-tabella dettaglio"><thead><tr><th>Tipo</th><th>Originale</th><th>Sintetico</th><th>Attivo</th></tr></thead><tbody>${rows}</tbody></table></div><p class="nr-tenue nota">Date (scarto ${c.shift} giorni): ${escH(dm)}</p>`;}
 };
 $("btnExport").onclick=async()=>{const rec=await encryptVault(vault);download(new Blob([JSON.stringify({app:"anonimizzatore-domande",v:1,id:VID,exported:new Date().toISOString(),...rec})],{type:"application/json"}),"archivio-domande-"+new Date().toISOString().slice(0,10)+".json");};
 $("btnImport").onclick=()=>$("fImport").click();
@@ -995,7 +1007,7 @@ $("fImport").onchange=async e=>{
   try{const j=JSON.parse(await f.text());if(j.app!=="anonimizzatore-domande")throw new Error("file non riconosciuto");if(j.id!==VID)throw new Error("il backup è stato creato con una password diversa");
     const v=await decryptVault(j);let n=0;for(const c of v.cases||[])if(!vault.cases.some(x=>x.id===c.id)){vault.cases.push(c);n++;}
     vault.cases.sort((a,b)=>b.created.localeCompare(a.created));await saveVault();renderCases();msg("caseMsg","ok","Unite "+n+" pratiche.");
-  }catch(err){msg("caseMsg","err","Importazione non riuscita: "+escH(err.message));}
+  }catch(err){msg("caseMsg","err","Il backup non è stato importato: "+escH(err.message)+". Scegli un file .json esportato da questo programma con la stessa password.");}
 };
 $("btnWipe").onclick=()=>{if(!confirm("Eliminare definitivamente l'archivio da questo browser? Senza backup i documenti non potranno più essere ripristinati."))return;if(prompt("Per confermare scrivi ELIMINA")!=="ELIMINA")return;localStorage.removeItem(LS_PREFIX+VID);lock();msg("loginMsg","ok","Archivio eliminato.");};
 updateHeader(); $("pw").focus();
