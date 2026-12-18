@@ -1,5 +1,7 @@
 # Anonimizzatore Domande Docenti
 
+**Autori:** Enrico Bassi e Liceo Norberto Rosa
+
 Scarica [lo ZIP](https://github.com/AI-Scuola/anonimizzatore-domande/archive/refs/heads/main.zip) ed estrailo.
 
 Un unico file, `Anonimizzatore_Domande.html`: si apre con doppio clic in Chrome, Edge o Firefox.
