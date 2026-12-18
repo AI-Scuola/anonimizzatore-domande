@@ -1,4 +1,6 @@
 {
+  "license": "EUPL-1.2",
+  "author": "Enrico Bassi e Liceo Norberto Rosa",
   "private": true,
   "devDependencies": {
     "pdf-lib": "^1.17.1"

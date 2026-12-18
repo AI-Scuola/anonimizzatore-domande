@@ -49,3 +49,15 @@ Il sorgente è `src/app.src.html`. Il comando `node src/build.mjs` incorpora pdf
 npm install
 node test/genera_domanda_test.mjs test/domanda_test.pdf
 ```
+
+## Licenza e crediti
+
+Copyright © 2026 Enrico Bassi e Liceo Norberto Rosa.
+
+Anonimizzatore Domande Docenti è software libero, distribuito con licenza [EUPL-1.2](LICENSE) (European Union Public Licence): puoi usarlo, modificarlo e ridistribuirlo. Se distribuisci una versione modificata, o la fai usare ad altri in rete, devi renderne disponibile il codice con la stessa licenza o con una compatibile. Il programma è fornito senza garanzie. Il testo ufficiale in italiano è su [Joinup](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+
+La licenza non riguarda il logo del Liceo Norberto Rosa, né i componenti di terzi, che mantengono le proprie:
+
+- [pdf.js](https://github.com/mozilla/pdf.js) (Apache-2.0), testo in `src/PDFJS_LICENSE`.
+- [JSZip](https://github.com/Stuk/jszip) (MIT), testo in `src/JSZIP_LICENSE.md`.
+- Carattere Titillium Web: SIL Open Font License, testo in `src/font/LICENZA-OFL.txt`.
